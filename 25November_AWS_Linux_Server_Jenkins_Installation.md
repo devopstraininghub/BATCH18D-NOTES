@@ -153,62 +153,7 @@ sudo systemctl enable jenkins
 
 ---
 
-## 6. Check the Current User
-
-```bash
-whoami
-```
-
-**Sample output:**
-
-```text
-ec2-user
-```
-
-- `ec2-user` is the default login user on Amazon Linux.
-- Your user name can differ if you log in another way.
-
----
-
-## 7. Install a Package
-
-- On Amazon Linux and RHEL, use `yum`.
-- On Ubuntu and Debian, use `apt`.
-
-```bash
-sudo yum install git -y
-```
-
-**Sample output:**
-
-```text
-Installed:
-  git-2.40.1-1.amzn2023.0.3.x86_64
-Complete!
-```
-
-- The version number depends on the repository at the time you run it.
-
-```bash
-sudo apt install git -y
-```
-
-**Sample output:**
-
-```text
-Setting up git (1:2.43.0-1ubuntu7) ...
-```
-
-- The version number depends on your Ubuntu release.
-
-| OS family | Install command |
-|---|---|
-| Amazon Linux / RHEL | `yum install <pkg>` |
-| Ubuntu / Debian | `apt install <pkg>` |
-
----
-
-## 8. Easy memory trick
+## 6. Easy memory trick
 
 - **`start` = switch on now. `enable` = switch on after every reboot.** You usually need both.
 - **`yum` = Red Hat family. `apt` = Ubuntu family.**
@@ -216,7 +161,7 @@ Setting up git (1:2.43.0-1ubuntu7) ...
 
 ---
 
-## 9. Quick Recap Table
+## 7. Quick Recap Table
 
 | Topic | Key point |
 |---|---|
@@ -228,5 +173,3 @@ Setting up git (1:2.43.0-1ubuntu7) ...
 | Start Jenkins | `sudo systemctl start jenkins` |
 | Auto-start on boot | `sudo systemctl enable jenkins` |
 | Check status | `sudo systemctl status jenkins` |
-| Current user | `whoami` |
-| Install a package | `yum install <pkg>` or `apt install <pkg>` |

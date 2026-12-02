@@ -2,11 +2,102 @@
 
 **Topic:** The Jenkins administration section, one area at a time
 
-Friends, earlier today we installed Jenkins on an Amazon Linux server. Now Jenkins is running, so we must learn how to configure it. Today we walk through the Manage Jenkins page and see what each area does.
+Friends, on 25 November we installed Jenkins on an Amazon Linux server. Now Jenkins is running, so we must learn how to configure it. Today we first run a few server commands. Then we walk through the Manage Jenkins page and see what each area does.
 
 ---
 
-## 1. What Is Manage Jenkins?
+## 1. Server Commands Used Before Manage Jenkins
+
+- `/tmp` was remounted at 4 GB earlier, with `sudo mount -o remount,size=4G /tmp`.
+
+### Stop and check the Jenkins service
+
+```bash
+sudo systemctl stop jenkins
+```
+
+**Sample output:**
+
+```text
+(no output when the service stops successfully)
+```
+
+```bash
+sudo systemctl status jenkins
+```
+
+**Sample output:**
+
+```text
+● jenkins.service - Jenkins Continuous Integration Server
+     Loaded: loaded (/usr/lib/systemd/system/jenkins.service; enabled; preset: disabled)
+     Active: active (running) since Mon 2026-11-30 10:30:12 UTC; 5min ago
+   Main PID: 2345 (java)
+```
+
+- The PID, date, and uptime depend on your server.
+
+| Command | Effect |
+|---|---|
+| `systemctl stop jenkins` | Stops Jenkins |
+| `systemctl status jenkins` | Shows if Jenkins is running |
+
+### Check the current user
+
+```bash
+whoami
+```
+
+**Sample output:**
+
+```text
+ec2-user
+```
+
+- `ec2-user` is the default login user on Amazon Linux.
+- Your user name can differ if you log in another way.
+
+---
+
+### Install a package
+
+- On Amazon Linux and RHEL, use `yum`.
+- On Ubuntu and Debian, use `apt`.
+
+```bash
+sudo yum install git -y
+```
+
+**Sample output:**
+
+```text
+Installed:
+  git-2.40.1-1.amzn2023.0.3.x86_64
+Complete!
+```
+
+- The version number depends on the repository at the time you run it.
+
+```bash
+sudo apt install git -y
+```
+
+**Sample output:**
+
+```text
+Setting up git (1:2.43.0-1ubuntu7) ...
+```
+
+- The version number depends on your Ubuntu release.
+
+| OS family | Install command |
+|---|---|
+| Amazon Linux / RHEL | `yum install <pkg>` |
+| Ubuntu / Debian | `apt install <pkg>` |
+
+---
+
+## 2. What Is Manage Jenkins?
 
 - Manage Jenkins is the administration section of Jenkins.
 - Jenkins administrators use it to configure the server.
@@ -50,7 +141,7 @@ Friends, earlier today we installed Jenkins on an Amazon Linux server. Now Jenki
 
 ---
 
-## 2. System
+## 3. System
 
 - System holds Jenkins-wide settings.
 - These settings affect the whole Jenkins instance.
@@ -65,7 +156,7 @@ Friends, earlier today we installed Jenkins on an Amazon Linux server. Now Jenki
 | 6 | Jenkins URL |
 | 7 | Other plugin-provided system settings |
 
-### 2.1 Jenkins Location
+### 3.1 Jenkins Location
 
 - It sets the Jenkins URL.
 
@@ -86,7 +177,7 @@ https://jenkins.example.com/
 - Do not share `http://10.0.1.10:8080` with the team.
 - Configure a domain instead: `https://jenkins.company.com`.
 
-### 2.2 System Message
+### 3.2 System Message
 
 - It shows a message on the Jenkins dashboard.
 
@@ -100,7 +191,7 @@ Welcome to the Production Jenkins Server
 Production deployment requires approval.
 ```
 
-### 2.3 Number of Executors
+### 3.3 Number of Executors
 
 - It controls how many tasks run at the same time on the built-in node.
 
@@ -115,7 +206,7 @@ Number of executors = 2
 - Best practice: do not run heavy builds on the controller.
 - Best practice: use dedicated agents for build work.
 
-### 2.4 Environment Variables
+### 3.4 Environment Variables
 
 - They are available to Jenkins processes and builds, depending on configuration.
 
@@ -126,7 +217,7 @@ MAVEN_HOME=/opt/maven
 
 - These variables help Jenkins find tools.
 
-### 2.5 Email Notification
+### 3.5 Email Notification
 
 - It configures basic SMTP email settings.
 
@@ -138,7 +229,7 @@ SMTP server: smtp.example.com
 
 ---
 
-## 3. Security
+## 4. Security
 
 - Security settings control who can enter Jenkins.
 - They also control what each person can do.
@@ -152,7 +243,7 @@ SMTP server: smtp.example.com
 | 5 | Credentials and access-related settings |
 | 6 | Markup Formatter |
 
-### 3.1 Security Realm
+### 4.1 Security Realm
 
 - Security Realm decides **how users authenticate**.
 - It decides how Jenkins identifies and verifies a user.
@@ -171,7 +262,7 @@ SMTP server: smtp.example.com
 - Connect Jenkins to LDAP.
 - Employees log in with their company identity.
 
-### 3.2 Authorization
+### 4.2 Authorization
 
 - Authorization decides **what users can do**.
 
@@ -191,28 +282,28 @@ SMTP server: smtp.example.com
 | Authentication | Who are you? |
 | Authorization | What are you allowed to do? |
 
-### 3.3 CSRF Protection
+### 4.3 CSRF Protection
 
 - CSRF means Cross-Site Request Forgery.
 - It helps stop unauthorized requests sent through someone's logged-in session.
 - Jenkins uses crumb-based request validation.
 - It protects Jenkins from malicious requests that use another user's browser session.
 
-### 3.4 Agent-to-Controller Security
+### 4.4 Agent-to-Controller Security
 
 - It controls security rules for communication between agents and the controller.
 - Agents run build tasks and talk to the controller.
 - Restrict unsafe access.
 - Do not give untrusted jobs excessive privileges.
 
-### 3.5 Markup Formatter
+### 4.5 Markup Formatter
 
 - It controls how user-written markup is shown in Jenkins.
 - Unsafe markup can cause cross-site scripting (XSS) risks.
 
 ---
 
-## 4. Credentials
+## 5. Credentials
 
 - Credentials store sensitive login data safely.
 
@@ -280,7 +371,7 @@ GitHub credential is available
 
 ---
 
-## 5. Plugins
+## 6. Plugins
 
 - Plugins add features to Jenkins.
 - Plugins connect Jenkins with external DevOps tools.
@@ -342,7 +433,7 @@ Manage Jenkins -> Plugins
 
 ---
 
-## 6. Tools
+## 7. Tools
 
 - Tools tell Jenkins where build tools are installed.
 - They also tell Jenkins how to install them.
@@ -357,7 +448,7 @@ Manage Jenkins -> Plugins
 - The exact options depend on installed plugins and Jenkins configuration.
 - The page may be named **Tools** or **Global Tool Configuration**.
 
-### 6.1 JDK
+### 7.1 JDK
 
 - JDK is the Java Development Kit.
 - Java builds need it.
@@ -367,7 +458,7 @@ Name      = JDK21
 JAVA_HOME = /usr/lib/jvm/java-21-amazon-corretto
 ```
 
-### 6.2 Maven
+### 7.2 Maven
 
 - Maven builds Java applications.
 
@@ -376,7 +467,7 @@ Name       = Maven-3.9
 MAVEN_HOME = /opt/apache-maven
 ```
 
-### 6.3 Git
+### 7.3 Git
 
 - Git clones and manages source code.
 
@@ -384,14 +475,14 @@ MAVEN_HOME = /opt/apache-maven
 Git executable: /usr/bin/git
 ```
 
-### 6.4 Real-world example
+### 7.4 Real-world example
 
 - A developer pushes Java code to GitHub.
 - Jenkins needs Git to download the code.
 - Jenkins needs a JDK to run Java build processes.
 - Jenkins needs Maven to compile and package the application.
 
-### 6.5 Use the tools in a pipeline
+### 7.5 Use the tools in a pipeline
 
 ```groovy
 pipeline {
@@ -435,7 +526,7 @@ Finished: SUCCESS
 
 ---
 
-## 7. Nodes
+## 8. Nodes
 
 - Nodes are machines where Jenkins can run tasks.
 
@@ -466,11 +557,11 @@ Manage Jenkins -> Nodes
 | 7 | Launch method |
 | 8 | Availability settings |
 
-### 7.1 Built-in node
+### 8.1 Built-in node
 
 - It is the machine that runs the Jenkins controller process.
 
-### 7.2 Agent node
+### 8.2 Agent node
 
 - An agent is another machine that runs assigned jobs.
 
@@ -494,7 +585,7 @@ Manage Jenkins -> Nodes
         MAVEN       DOCKER       RELEASE
 ```
 
-### 7.3 Labels
+### 8.3 Labels
 
 - Labels show what a node can do.
 - Example labels: `linux`, `maven`, `docker`, `deployment`.
@@ -526,7 +617,7 @@ Finished: SUCCESS
 
 - The agent name and workspace path depend on your setup.
 
-### 7.4 Remote root directory
+### 8.4 Remote root directory
 
 - It is the directory on the agent where Jenkins keeps its working data and workspaces.
 
@@ -534,7 +625,7 @@ Finished: SUCCESS
 /home/jenkins
 ```
 
-### 7.5 Executors
+### 8.5 Executors
 
 - Executors are the number of tasks a node can run at the same time.
 
@@ -547,7 +638,7 @@ Executors = 3
 
 ---
 
-## 8. System Information
+## 9. System Information
 
 - It shows technical information about the Jenkins runtime.
 
@@ -577,7 +668,7 @@ Executors = 3
 
 ---
 
-## 9. Load Statistics
+## 10. Load Statistics
 
 - It shows Jenkins workload and resource use.
 
@@ -603,7 +694,7 @@ Executors = 3
 
 ---
 
-## 10. Manage Users
+## 11. Manage Users
 
 - It manages Jenkins users.
 - What you can do depends on the security realm and authorization strategy.
@@ -629,7 +720,7 @@ Executors = 3
 
 ---
 
-## 11. Jenkins CLI
+## 12. Jenkins CLI
 
 - Jenkins CLI lets admins and permitted users run some Jenkins operations from the command line.
 
@@ -659,7 +750,7 @@ java -jar jenkins-cli.jar -s https://jenkins.example.com/ \
 
 ---
 
-## 12. Script Console
+## 13. Script Console
 
 - Script Console is a Groovy scripting interface inside Jenkins.
 
@@ -679,7 +770,7 @@ java -jar jenkins-cli.jar -s https://jenkins.example.com/ \
 
 ---
 
-## 13. Reload Configuration from Disk
+## 14. Reload Configuration from Disk
 
 - It reloads Jenkins configuration from the files on disk.
 - Use it when an admin edits configuration files directly.
@@ -689,7 +780,7 @@ java -jar jenkins-cli.jar -s https://jenkins.example.com/ \
 
 ---
 
-## 14. Prepare for Shutdown
+## 15. Prepare for Shutdown
 
 - It lets Jenkins get ready for a planned shutdown.
 - Jenkins stops accepting new build work.
@@ -707,7 +798,7 @@ java -jar jenkins-cli.jar -s https://jenkins.example.com/ \
 
 ---
 
-## 15. Real-world Example: Administering Jenkins
+## 16. Real-world Example: Administering Jenkins
 
 **Scenario:** a company builds Java applications with Jenkins. The administrator must configure the server.
 
@@ -726,7 +817,7 @@ java -jar jenkins-cli.jar -s https://jenkins.example.com/ \
 
 ---
 
-## 16. Important Differences
+## 17. Important Differences
 
 | Compare | First | Second |
 |---|---|---|
@@ -738,7 +829,7 @@ java -jar jenkins-cli.jar -s https://jenkins.example.com/ \
 
 ---
 
-## 17. Easy memory trick
+## 18. Easy memory trick
 
 **Manage Jenkins = the administration control panel.**
 
@@ -760,7 +851,7 @@ java -jar jenkins-cli.jar -s https://jenkins.example.com/ \
 
 ---
 
-## 18. Quick Recap Table
+## 19. Quick Recap Table
 
 | Area | Purpose | Example |
 |---|---|---|
