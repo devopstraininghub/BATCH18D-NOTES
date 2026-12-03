@@ -744,32 +744,67 @@ java.lang.NullPointerException
 
 ### 5.1 `chmod` — change file permissions
 
-| Letter | Permission |
-|---|---|
-| `r` | Read |
-| `w` | Write |
-| `x` | Execute |
+- `chmod` changes the permissions of a file or directory.
+- Every file has three sets of permissions: owner, group, and others.
 
-| Letter | User category |
-|---|---|
-| `u` | Owner |
-| `g` | Group |
-| `o` | Others |
+**Types of users:**
 
-```bash
-chmod +x deploy.sh
-ls -l deploy.sh
-```
+| Letter | User type | Meaning |
+|---|---|---|
+| `u` | User | The file owner |
+| `g` | Group | The group to which the file belongs |
+| `o` | Others | Everyone else |
+| `a` | All | User, group, and others together |
 
-**Sample output:**
+**Layout of the permissions:**
 
 ```text
--rwxr-xr-x 1 ec2-user ec2-user 45 Dec  3 10:00 deploy.sh
+owner / user    |   group   |   others
+
+   r w x            r w x       r w x
 ```
 
-- `chmod +x` adds execute permission.
+**Modes:** a mode can be written in symbolic or numeric (octal) notation.
+
+| Symbol | Permission | Number |
+|---|---|---|
+| `r` | Read | 4 |
+| `w` | Write | 2 |
+| `x` | Execute | 1 |
+| `-` | No permission | 0 |
+
+- Symbolic notation uses the letters `r`, `w`, and `x`.
+- Numeric notation uses the numbers 4, 2, and 1.
+- We add the numbers to get one digit for each user type.
+
+| Digit | Permission | How we get it |
+|---|---|---|
+| 7 | Read, write, and execute | 4 + 2 + 1 |
+| 6 | Read and write | 4 + 2 |
+| 5 | Read and execute | 4 + 1 |
+| 4 | Read only | 4 |
+| 0 | No permission | 0 |
+
+- A numeric mode has three digits: owner, group, others.
+- Example: `755` means owner `7`, group `5`, others `5`.
+
+**Read the permissions in `ls -l`:**
+
+```text
+-rwxr-xr-x
+```
+
+| Part | Meaning |
+|---|---|
+| `-` | File type (`-` is a file, `d` is a directory) |
+| `rwx` | Owner: read, write, execute = 7 |
+| `r-x` | Group: read, execute = 5 |
+| `r-x` | Others: read, execute = 5 |
+
+#### Example 1: `chmod 755`
 
 ```bash
+ls -l deploy.sh
 chmod 755 deploy.sh
 ls -l deploy.sh
 ```
@@ -777,14 +812,19 @@ ls -l deploy.sh
 **Sample output:**
 
 ```text
+-rw-r--r-- 1 ec2-user ec2-user 45 Dec  3 10:00 deploy.sh
 -rwxr-xr-x 1 ec2-user ec2-user 45 Dec  3 10:00 deploy.sh
 ```
 
-| Who | Permission for 755 |
-|---|---|
-| Owner | Read + Write + Execute |
-| Group | Read + Execute |
-| Others | Read + Execute |
+| Who | Digit | Permission |
+|---|---|---|
+| Owner | 7 | Read + Write + Execute |
+| Group | 5 | Read + Execute |
+| Others | 5 | Read + Execute |
+
+- Real-world use: give execute permission to a deployment script.
+
+#### Example 2: `chmod 644`
 
 ```bash
 chmod 644 application.conf
@@ -797,13 +837,64 @@ ls -l application.conf
 -rw-r--r-- 1 ec2-user ec2-user 120 Dec  3 10:00 application.conf
 ```
 
-| Who | Permission for 644 |
-|---|---|
-| Owner | Read + Write |
-| Group | Read |
-| Others | Read |
+| Who | Digit | Permission |
+|---|---|---|
+| Owner | 6 | Read + Write |
+| Group | 4 | Read |
+| Others | 4 | Read |
 
-- Real-world use: give execute permission to a deployment script.
+- Real-world use: a configuration file that everyone can read, and only the owner can change.
+
+#### Example 3: `chmod 700`
+
+```bash
+chmod 700 backup.sh
+ls -l backup.sh
+```
+
+**Sample output:**
+
+```text
+-rwx------ 1 ec2-user ec2-user 90 Dec  3 10:00 backup.sh
+```
+
+| Who | Digit | Permission |
+|---|---|---|
+| Owner | 7 | Read + Write + Execute |
+| Group | 0 | No permission |
+| Others | 0 | No permission |
+
+- Real-world use: a script that only the owner may run.
+
+#### Example 4: `chmod 600`
+
+```bash
+chmod 600 mykey.pem
+ls -l mykey.pem
+```
+
+**Sample output:**
+
+```text
+-rw------- 1 ec2-user ec2-user 1675 Dec  3 10:00 mykey.pem
+```
+
+| Who | Digit | Permission |
+|---|---|---|
+| Owner | 6 | Read + Write |
+| Group | 0 | No permission |
+| Others | 0 | No permission |
+
+- Real-world use: an SSH private key must be private to its owner.
+
+- Sizes and dates in the outputs depend on your files.
+
+| Mode | Owner | Group | Others | Typical use |
+|---|---|---|---|---|
+| `755` | rwx | r-x | r-x | Scripts and programs |
+| `644` | rw- | r-- | r-- | Config and text files |
+| `700` | rwx | --- | --- | Private scripts |
+| `600` | rw- | --- | --- | Private keys |
 
 ### 5.2 `chown` — change ownership
 
@@ -2481,6 +2572,8 @@ HTTP/1.1 200
 - **vim: `i` = type, `Esc` = stop typing, `:wq!` = save and leave.** Commands like `dd` and `yy` work only after `Esc`.
 - **`yy` = copy, `dd` = cut, `p` = paste.** The double letter means "the whole line".
 - **`chmod` = who may do what. `chown` = who owns it.** "Mod" is mode, "own" is owner.
+- **Permission numbers: r = 4, w = 2, x = 1.** Add them: 7 = 4+2+1, 6 = 4+2, 5 = 4+1, 4 = 4.
+- **Read `755` as three digits: owner, group, others.** The first digit is the owner.
 - **`df` = disk free (whole disk). `du` = disk usage (one folder).**
 - **`kill` asks the process to stop. `kill -9` forces it.** Ask first, force last.
 - **`ss -tulnp` = "TCP, UDP, Listening, Numbers, Process".**
