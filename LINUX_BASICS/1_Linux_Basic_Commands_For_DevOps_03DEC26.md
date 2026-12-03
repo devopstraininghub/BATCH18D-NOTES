@@ -924,38 +924,6 @@ sudo chown -R tomcat:tomcat /opt/apache-tomcat-9.0.124
 - `-R` changes ownership recursively.
 - Real-world use: give the Tomcat user ownership of the Tomcat installation files.
 
-### 5.3 `chgrp` — change group
-
-```bash
-sudo chgrp devops test.txt
-ls -l test.txt
-```
-
-**Sample output:**
-
-```text
--rw-r--r-- 1 ec2-user devops 0 Dec  3 10:03 test.txt
-```
-
-- It changes the group of the file to `devops`.
-- The group `devops` must already exist.
-
-### 5.4 `umask` — default permissions
-
-```bash
-umask
-```
-
-**Sample output:**
-
-```text
-0022
-```
-
-- It shows the current `umask` value.
-- `umask` controls the default permissions of new files and directories.
-- The value depends on your system settings.
-
 ---
 
 ## 6. User Management Commands
@@ -1579,20 +1547,6 @@ pkill -f myapplication
 ```
 
 - It runs a command in the background.
-
-### 10.5 `jobs`
-
-```bash
-jobs
-```
-
-**Sample output:**
-
-```text
-[1]+  Running                 ./backup.sh &
-```
-
-- It shows the background jobs of the current shell.
 
 ---
 
@@ -2539,7 +2493,7 @@ HTTP/1.1 200
 |---|---|
 | File management | `ls`, `cd`, `pwd`, `mkdir`, `touch`, `cp`, `mv`, `rm` |
 | File searching | `find`, `grep` |
-| Permissions | `chmod`, `chown`, `chgrp` |
+| Permissions | `chmod`, `chown` |
 | User management | `whoami`, `id`, `useradd`, `passwd`, `usermod`, `sudo` |
 | System monitoring | `top`, `ps`, `free`, `df`, `du`, `uptime` |
 | Networking | `hostname -I`, `ping`, `curl`, `wget`, `ss`, `nslookup` |
@@ -2571,12 +2525,12 @@ HTTP/1.1 200
 | Navigation | `pwd`, `ls`, `cd`, `clear`, `history` | `cd /var/lib/jenkins/workspace/` |
 | Files | `mkdir`, `touch`, `cat`, `less`, `head`, `tail`, `cp`, `mv`, `rm` | `tail -f application.log` |
 | Search | `find`, `grep` | `grep -i "error" application.log` |
-| Permissions | `chmod`, `chown`, `chgrp`, `umask` | `chmod 755 deploy.sh` |
+| Permissions | `chmod`, `chown` | `chmod 755 deploy.sh` |
 | Users | `whoami`, `id`, `who`, `useradd`, `passwd`, `usermod`, `userdel`, `su`, `sudo` | `sudo usermod -aG docker ec2-user` |
 | System info | `uname`, `hostname`, `date`, `uptime`, `lscpu`, `free`, `top`, `ps`, `lsof` | `free -h` |
 | Disk | `df`, `du`, `lsblk` | `df -h` |
 | Network | `ping`, `curl`, `wget`, `ss`, `traceroute`, `nslookup`, `hostname -I` | `sudo ss -lntp \| grep 8080` |
-| Processes | `kill`, `kill -9`, `pkill`, `&`, `jobs` | `./backup.sh &` |
+| Processes | `kill`, `kill -9`, `pkill`, `&` | `./backup.sh &` |
 | Services | `systemctl` | `sudo systemctl restart jenkins` |
 | Logs | `/var/log` | `ls -lh /var/log/` |
 | Packages | `yum`, `apt` | `sudo yum install git -y` |
