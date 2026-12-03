@@ -2489,68 +2489,51 @@ HTTP/1.1 200
 
 ---
 
-## 22. Daily Useful Commands for a DevOps Engineer
+## 22. Most Important Commands to Remember
 
-| Command | Practical task |
-|---|---|
-| `ls -ltr` | Find recently modified files |
-| `find` | Locate WAR, JAR, and log files |
-| `grep` | Find errors in application logs |
-| `tail -f` | Monitor logs live |
-| `chmod` | Give scripts execute permission |
-| `chown` | Fix file ownership |
-| `df -h` | Check disk space |
-| `du -sh` | Find directory size |
-| `free -h` | Check RAM |
-| `top` | Monitor CPU and processes |
-| `ps aux` | Find running applications |
-| `ss -tulnp` | Check listening ports |
-| `curl -I` | Test application HTTP response |
-| `systemctl` | Start, stop, and restart services |
+- These are the commands a DevOps engineer uses most in daily server administration and troubleshooting.
 
----
-
-## 23. Most Important Commands to Remember
-
-| Command | Purpose |
-|---|---|
-| `pwd` | Current directory |
-| `ls -l` | List detailed files |
-| `ls -a` | Show hidden files |
-| `cd` | Change directory |
-| `mkdir` | Create directory |
-| `touch` | Create file |
-| `cat` | Display file |
-| `less` | View large file |
-| `cp` | Copy file |
-| `mv` | Move / rename file |
-| `rm` | Remove file |
-| `find` | Search files |
-| `grep` | Search text |
-| `chmod` | Change permissions |
-| `chown` | Change ownership |
-| `whoami` | Current username |
-| `id` | User and group information |
-| `ps aux` | List processes |
-| `top` | Monitor processes |
-| `free -h` | Check memory |
-| `df -h` | Check disk space |
-| `du -sh` | Check directory size |
-| `hostname -I` | Check IP address |
-| `ping` | Test connectivity |
-| `curl` | Test URL / API |
-| `ss -tulnp` | Check listening sockets |
-| `systemctl` | Manage services |
-| `tail -f` | Monitor logs |
-| `crontab -e` | Edit cron jobs |
-| `vim` | Edit files |
-| `tar` | Archive files |
-| `java -version` | Check Java version |
-| `mvn -version` | Check Maven version |
+| Command | Purpose | Practical DevOps task |
+|---|---|---|
+| `pwd` | Current directory | Check where you are before you run scripts |
+| `ls -l` | List detailed files | See permissions, owner, and size |
+| `ls -a` | Show hidden files | See files that start with a dot |
+| `ls -ltr` | List files, older first | Find recently modified files |
+| `cd` | Change directory | Move to the Jenkins workspace or Tomcat directory |
+| `mkdir` | Create directory | Create a directory for deployment scripts |
+| `touch` | Create file | Create an empty script or test file |
+| `cat` | Display file | Check configuration files and scripts |
+| `less` | View large file | Read large Jenkins or application logs |
+| `cp` | Copy file | Copy a WAR file into the Tomcat `webapps` directory |
+| `mv` | Move / rename file | Move or rename a file or artifact |
+| `rm` | Remove file | Remove temporary files from a build workspace |
+| `find` | Search files | Locate WAR, JAR, and log files |
+| `grep` | Search text | Find errors in application logs |
+| `chmod` | Change permissions | Give scripts execute permission |
+| `chown` | Change ownership | Fix file ownership |
+| `whoami` | Current username | Check which user you are |
+| `id` | User and group information | Check the groups of a user |
+| `ps aux` | List processes | Find running applications |
+| `top` | Monitor processes | Monitor CPU and processes |
+| `free -h` | Check memory | Check RAM |
+| `df -h` | Check disk space | Check whether the disk is full |
+| `du -sh` | Check directory size | Find directory size |
+| `hostname -I` | Check IP address | Find the server IP address |
+| `ping` | Test connectivity | Check whether the server can reach another host |
+| `curl` | Test URL / API | Check whether a web application is responding |
+| `curl -I` | Show HTTP response headers | Test application HTTP response |
+| `ss -tulnp` | Check listening sockets | Check listening ports |
+| `systemctl` | Manage services | Start, stop, and restart services |
+| `tail -f` | Monitor logs | Monitor logs live |
+| `crontab -e` | Edit cron jobs | Schedule backups and health checks |
+| `vim` | Edit files | Edit config files and scripts over SSH |
+| `tar` | Archive files | Create and extract backups |
+| `java -version` | Check Java version | Check the Java version before you configure Jenkins |
+| `mvn -version` | Check Maven version | Check the Maven version before a build |
 
 ---
 
-## 24. Easy memory trick
+## 23. Easy memory trick
 
 | Group | Commands |
 |---|---|
@@ -2581,7 +2564,7 @@ HTTP/1.1 200
 
 ---
 
-## 25. Quick Recap Table
+## 24. Quick Recap Table
 
 | Area | Key commands | Example |
 |---|---|---|
