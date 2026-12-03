@@ -4,7 +4,7 @@
 
 Friends, last time we used a few Linux commands while installing Jenkins and Tomcat. Today we study the Linux commands that a DevOps engineer uses every day on a server. We go group by group and finish with a troubleshooting workflow.
 
-- Sample outputs below use an Ubuntu-style server with the user `ubuntu`.
+- Sample outputs below use an Amazon Linux 2023 server (RHEL style) with the user `ec2-user`.
 - User names, paths, sizes, dates, IPs, and versions on your server will be different.
 
 ---
@@ -49,10 +49,10 @@ pwd
 **Sample output:**
 
 ```text
-/home/ubuntu
+/home/ec2-user
 ```
 
-- We are inside the `ubuntu` home directory.
+- We are inside the `ec2-user` home directory.
 - Real-world use: check your directory before you run scripts or change files.
 
 ### 2.2 `ls` — list files and directories
@@ -75,10 +75,10 @@ ls -l
 
 ```text
 total 12
--rwxr-xr-x 1 ubuntu ubuntu   45 Dec  3 10:00 deploy.sh
-drwxr-xr-x 2 ubuntu ubuntu 4096 Dec  3 10:01 devops
--rw-r--r-- 1 ubuntu ubuntu 5120 Dec  3 10:02 myapp.war
--rw-r--r-- 1 ubuntu ubuntu    0 Dec  3 10:03 test.txt
+-rwxr-xr-x 1 ec2-user ec2-user   45 Dec  3 10:00 deploy.sh
+drwxr-xr-x 2 ec2-user ec2-user 4096 Dec  3 10:01 devops
+-rw-r--r-- 1 ec2-user ec2-user 5120 Dec  3 10:02 myapp.war
+-rw-r--r-- 1 ec2-user ec2-user    0 Dec  3 10:03 test.txt
 ```
 
 ```bash
@@ -98,7 +98,7 @@ ls -lh
 **Sample output:**
 
 ```text
--rw-r--r-- 1 ubuntu ubuntu 5.0K Dec  3 10:02 myapp.war
+-rw-r--r-- 1 ec2-user ec2-user 5.0K Dec  3 10:02 myapp.war
 ```
 
 ```bash
@@ -108,10 +108,10 @@ ls -ltr
 **Sample output:**
 
 ```text
--rwxr-xr-x 1 ubuntu ubuntu   45 Dec  3 10:00 deploy.sh
-drwxr-xr-x 2 ubuntu ubuntu 4096 Dec  3 10:01 devops
--rw-r--r-- 1 ubuntu ubuntu 5120 Dec  3 10:02 myapp.war
--rw-r--r-- 1 ubuntu ubuntu    0 Dec  3 10:03 test.txt
+-rwxr-xr-x 1 ec2-user ec2-user   45 Dec  3 10:00 deploy.sh
+drwxr-xr-x 2 ec2-user ec2-user 4096 Dec  3 10:01 devops
+-rw-r--r-- 1 ec2-user ec2-user 5120 Dec  3 10:02 myapp.war
+-rw-r--r-- 1 ec2-user ec2-user    0 Dec  3 10:03 test.txt
 ```
 
 ```bash
@@ -157,17 +157,17 @@ drwxr-x--- 5 root root 4.0K Dec  2 11:00 manager
 ### 2.3 `cd` — change directory
 
 ```bash
-cd /home/ubuntu
+cd /home/ec2-user
 pwd
 ```
 
 **Sample output:**
 
 ```text
-/home/ubuntu
+/home/ec2-user
 ```
 
-- Moves to the `ubuntu` directory.
+- Moves to the `ec2-user` directory.
 
 ```bash
 cd ..
@@ -203,7 +203,7 @@ pwd
 **Sample output:**
 
 ```text
-/home/ubuntu
+/home/ec2-user
 ```
 
 - Moves to the current user's home directory.
@@ -340,8 +340,8 @@ ls -l test.txt deploy.sh
 **Sample output:**
 
 ```text
--rw-r--r-- 1 ubuntu ubuntu 0 Dec  3 10:05 deploy.sh
--rw-r--r-- 1 ubuntu ubuntu 0 Dec  3 10:05 test.txt
+-rw-r--r-- 1 ec2-user ec2-user 0 Dec  3 10:05 deploy.sh
+-rw-r--r-- 1 ec2-user ec2-user 0 Dec  3 10:05 test.txt
 ```
 
 - `touch test.txt` creates `test.txt` if it does not exist.
@@ -393,9 +393,12 @@ cat /etc/os-release
 **Sample output:**
 
 ```text
-PRETTY_NAME="Ubuntu 24.04 LTS"
-NAME="Ubuntu"
-VERSION_ID="24.04"
+NAME="Amazon Linux"
+VERSION="2023"
+ID="amzn"
+ID_LIKE="fedora"
+VERSION_ID="2023"
+PRETTY_NAME="Amazon Linux 2023"
 ...
 ```
 
@@ -620,13 +623,13 @@ rm -rf directory-name
 ### 4.1 `find` — search files and directories
 
 ```bash
-find /home/ubuntu -name "test.txt"
+find /home/ec2-user -name "test.txt"
 ```
 
 **Sample output:**
 
 ```text
-/home/ubuntu/test.txt
+/home/ec2-user/test.txt
 ```
 
 ```bash
@@ -664,7 +667,7 @@ find /tmp -type f -mtime +7
 
 | Example | Finds |
 |---|---|
-| `find /home/ubuntu -name "test.txt"` | `test.txt` |
+| `find /home/ec2-user -name "test.txt"` | `test.txt` |
 | `find /var/log -name "*.log"` | Log files |
 | `find /opt/apache-tomcat-9.0.124 -name "*.war"` | WAR files inside the Tomcat directory |
 | `find /tmp -type f -mtime +7` | Regular files modified more than 7 days ago |
@@ -744,13 +747,13 @@ locate myapp.war
 **Sample output:**
 
 ```text
-/home/ubuntu/myapp.war
+/home/ec2-user/myapp.war
 /opt/apache-tomcat-9.0.124/webapps/myapp.war
 ```
 
 - `locate` searches a prebuilt file database.
-- It may need installation first.
-- It may need a database update before new files appear.
+- It may need installation first: `sudo dnf install plocate -y`.
+- It may need a database update (`sudo updatedb`) before new files appear.
 
 ---
 
@@ -778,7 +781,7 @@ ls -l deploy.sh
 **Sample output:**
 
 ```text
--rwxr-xr-x 1 ubuntu ubuntu 45 Dec  3 10:00 deploy.sh
+-rwxr-xr-x 1 ec2-user ec2-user 45 Dec  3 10:00 deploy.sh
 ```
 
 - `chmod +x` adds execute permission.
@@ -791,7 +794,7 @@ ls -l deploy.sh
 **Sample output:**
 
 ```text
--rwxr-xr-x 1 ubuntu ubuntu 45 Dec  3 10:00 deploy.sh
+-rwxr-xr-x 1 ec2-user ec2-user 45 Dec  3 10:00 deploy.sh
 ```
 
 | Who | Permission for 755 |
@@ -808,7 +811,7 @@ ls -l application.conf
 **Sample output:**
 
 ```text
--rw-r--r-- 1 ubuntu ubuntu 120 Dec  3 10:00 application.conf
+-rw-r--r-- 1 ec2-user ec2-user 120 Dec  3 10:00 application.conf
 ```
 
 | Who | Permission for 644 |
@@ -822,17 +825,17 @@ ls -l application.conf
 ### 5.2 `chown` — change ownership
 
 ```bash
-sudo chown ubuntu:ubuntu test.txt
+sudo chown ec2-user:ec2-user test.txt
 ls -l test.txt
 ```
 
 **Sample output:**
 
 ```text
--rw-r--r-- 1 ubuntu ubuntu 0 Dec  3 10:03 test.txt
+-rw-r--r-- 1 ec2-user ec2-user 0 Dec  3 10:03 test.txt
 ```
 
-- It changes the owner and the group to `ubuntu`.
+- It changes the owner and the group to `ec2-user`.
 
 ```bash
 sudo chown -R tomcat:tomcat /opt/apache-tomcat-9.0.124
@@ -857,7 +860,7 @@ ls -l test.txt
 **Sample output:**
 
 ```text
--rw-r--r-- 1 ubuntu devops 0 Dec  3 10:03 test.txt
+-rw-r--r-- 1 ec2-user devops 0 Dec  3 10:03 test.txt
 ```
 
 - It changes the group of the file to `devops`.
@@ -892,7 +895,7 @@ whoami
 **Sample output:**
 
 ```text
-ubuntu
+ec2-user
 ```
 
 - It shows the current logged-in user name.
@@ -906,21 +909,21 @@ id
 **Sample output:**
 
 ```text
-uid=1000(ubuntu) gid=1000(ubuntu) groups=1000(ubuntu),27(sudo)
+uid=1000(ec2-user) gid=1000(ec2-user) groups=1000(ec2-user),4(adm),10(wheel),190(systemd-journal)
 ```
 
 ```bash
-id ubuntu
+id ec2-user
 ```
 
 **Sample output:**
 
 ```text
-uid=1000(ubuntu) gid=1000(ubuntu) groups=1000(ubuntu),27(sudo)
+uid=1000(ec2-user) gid=1000(ec2-user) groups=1000(ec2-user),4(adm),10(wheel),190(systemd-journal)
 ```
 
 - `id` shows user ID and group information.
-- `id ubuntu` shows the details of the `ubuntu` user.
+- `id ec2-user` shows the details of the `ec2-user` user.
 
 ### 6.3 `who`
 
@@ -931,7 +934,7 @@ who
 **Sample output:**
 
 ```text
-ubuntu   pts/0   2026-12-03 10:00 (203.0.113.10)
+ec2-user pts/0   2026-12-03 10:00 (203.0.113.10)
 ```
 
 - It shows the users who are logged in now.
@@ -961,7 +964,8 @@ New password:
 ```
 
 - `useradd` creates a user.
-- On Ubuntu, `adduser` creates a user interactively.
+- On Ubuntu, `adduser` creates a user interactively (the sample output above is from Ubuntu).
+- On Amazon Linux / RHEL, `adduser` is the same as `useradd`.
 - Use one of them for a given user name, not both.
 
 ### 6.5 `passwd`
@@ -973,9 +977,10 @@ sudo passwd devops
 **Sample output:**
 
 ```text
+Changing password for user devops.
 New password:
 Retype new password:
-passwd: password updated successfully
+passwd: all authentication tokens updated successfully.
 ```
 
 - It sets or changes a user's password.
@@ -983,18 +988,18 @@ passwd: password updated successfully
 ### 6.6 `usermod`
 
 ```bash
-sudo usermod -aG docker ubuntu
-id ubuntu
+sudo usermod -aG docker ec2-user
+id ec2-user
 ```
 
 **Sample output:**
 
 ```text
-uid=1000(ubuntu) gid=1000(ubuntu) groups=1000(ubuntu),27(sudo),999(docker)
+uid=1000(ec2-user) gid=1000(ec2-user) groups=1000(ec2-user),4(adm),10(wheel),190(systemd-journal),992(docker)
 ```
 
 - It changes user account properties.
-- This example adds `ubuntu` to the `docker` group.
+- This example adds `ec2-user` to the `docker` group.
 - `-aG` adds the group without removing the existing groups.
 
 ### 6.7 `userdel`
@@ -1021,7 +1026,7 @@ su - devops
 
 ```text
 Password:
-devops@server:~$
+[devops@ip-10-0-1-10 ~]$
 ```
 
 - It switches to another user.
@@ -1054,7 +1059,7 @@ uname -a
 **Sample output:**
 
 ```text
-Linux ip-10-0-1-10 6.8.0-1015-aws #16-Ubuntu SMP x86_64 GNU/Linux
+Linux ip-10-0-1-10.ec2.internal 6.1.x-xx.xxx.amzn2023.x86_64 #1 SMP PREEMPT_DYNAMIC x86_64 x86_64 x86_64 GNU/Linux
 ```
 
 - It shows kernel and machine information.
@@ -1068,7 +1073,7 @@ hostname
 **Sample output:**
 
 ```text
-ip-10-0-1-10
+ip-10-0-1-10.ec2.internal
 ```
 
 ### 7.3 `hostnamectl`
@@ -1080,10 +1085,10 @@ hostnamectl
 **Sample output:**
 
 ```text
- Static hostname: ip-10-0-1-10
+ Static hostname: ip-10-0-1-10.ec2.internal
        Icon name: computer-vm
-  Operating System: Ubuntu 24.04 LTS
-            Kernel: Linux 6.8.0-1015-aws
+  Operating System: Amazon Linux 2023
+            Kernel: Linux 6.1.x-xx.xxx.amzn2023.x86_64
 ```
 
 - It shows or changes hostname information on systems that use systemd.
@@ -1185,7 +1190,7 @@ ps aux
 
 ```text
 USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
-root         1  0.0  0.3 168000 12000 ?        Ss   Dec01   0:05 /sbin/init
+root         1  0.0  0.3 168000 12000 ?        Ss   Dec01   0:05 /usr/lib/systemd/systemd --system
 jenkins   2345  1.3 16.0 4500000 650000 ?      Ssl  Dec01  30:12 /usr/bin/java ...
 ```
 
@@ -1197,7 +1202,7 @@ ps aux | grep java
 
 ```text
 jenkins   2345  1.3 16.0 4500000 650000 ?      Ssl  Dec01  30:12 /usr/bin/java ... jenkins.war
-ubuntu    9876  0.0  0.0   8000   900 pts/0   S+   10:31   0:00 grep --color=auto java
+ec2-user  9876  0.0  0.0   8000   900 pts/0   S+   10:31   0:00 grep --color=auto java
 ```
 
 - `ps aux` shows process information.
@@ -1219,6 +1224,7 @@ java    2345 jenkins  130u  IPv6  12345      0t0  TCP *:http-alt (LISTEN)
 ```
 
 - It shows open files and network connections.
+- If the command is missing, install it with `sudo dnf install lsof -y`.
 - This example checks which process uses port 8080.
 - `http-alt` is the name for port 8080.
 
@@ -1236,7 +1242,7 @@ df -h
 
 ```text
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/xvda1      8.0G  3.2G  4.8G  40% /
+/dev/nvme0n1p1      8.0G  3.2G  4.8G  40% /
 tmpfs           1.9G     0  1.9G   0% /dev/shm
 ```
 
@@ -1278,9 +1284,11 @@ lsblk
 **Sample output:**
 
 ```text
-NAME    MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS
-xvda    202:0    0   8G  0 disk
-└─xvda1 202:1    0   8G  0 part /
+NAME          MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS
+nvme0n1       259:0    0   8G  0 disk
+├─nvme0n1p1   259:1    0   8G  0 part /
+├─nvme0n1p127 259:2    0   1M  0 part
+└─nvme0n1p128 259:3    0  10M  0 part /boot/efi
 ```
 
 - It shows the available block devices.
@@ -1295,7 +1303,7 @@ mount
 **Sample output:**
 
 ```text
-/dev/xvda1 on / type ext4 (rw,relatime)
+/dev/nvme0n1p1 on / type xfs (rw,noatime,attr2,inode64)
 tmpfs on /dev/shm type tmpfs (rw,nosuid,nodev)
 ```
 
@@ -1311,9 +1319,9 @@ sudo fdisk -l
 **Sample output:**
 
 ```text
-Disk /dev/xvda: 8 GiB, 8589934592 bytes, 16777216 sectors
-Device     Boot Start      End  Sectors Size Type
-/dev/xvda1 *     2048 16777182 16775135   8G Linux filesystem
+Disk /dev/nvme0n1: 8 GiB, 8589934592 bytes, 16777216 sectors
+Device           Start      End  Sectors Size Type
+/dev/nvme0n1p1   24576 16777182 16752607   8G Linux filesystem
 ```
 
 - It shows disk partition information.
@@ -1331,8 +1339,8 @@ ip addr
 **Sample output:**
 
 ```text
-2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9001
-    inet 10.0.1.10/24 brd 10.0.1.255 scope global eth0
+2: ens5: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9001
+    inet 10.0.1.10/24 brd 10.0.1.255 scope global dynamic ens5
 ```
 
 - It shows the IP addresses of the network interfaces.
@@ -1346,8 +1354,8 @@ ip route
 **Sample output:**
 
 ```text
-default via 10.0.1.1 dev eth0
-10.0.1.0/24 dev eth0 proto kernel scope link src 10.0.1.10
+default via 10.0.1.1 dev ens5
+10.0.1.0/24 dev ens5 proto kernel scope link src 10.0.1.10
 ```
 
 - It shows routing information.
@@ -1461,7 +1469,7 @@ traceroute to google.com (142.250.x.x), 30 hops max
 ```
 
 - It shows the network route to a destination.
-- It may need installation.
+- It may need installation: `sudo dnf install traceroute -y`.
 - Some networks block traceroute probes, which show as `* * *`.
 
 ### 9.8 `nslookup`
@@ -1473,14 +1481,15 @@ nslookup google.com
 **Sample output:**
 
 ```text
-Server:   127.0.0.53
-Address:  127.0.0.53#53
+Server:   10.0.0.2
+Address:  10.0.0.2#53
 
 Name:     google.com
 Address:  142.250.x.x
 ```
 
 - It checks DNS resolution.
+- If the command is missing, install it with `sudo dnf install bind-utils -y`.
 
 ### 9.9 `hostname -I`
 
@@ -1617,9 +1626,9 @@ systemctl list-units --type=service --state=running
 
 ```text
   UNIT                 LOAD   ACTIVE SUB     DESCRIPTION
-  cron.service         loaded active running Regular background program processing daemon
+  crond.service        loaded active running Command Scheduler
   jenkins.service      loaded active running Jenkins Continuous Integration Server
-  ssh.service          loaded active running OpenBSD Secure Shell server
+  sshd.service         loaded active running OpenSSH server daemon
 ```
 
 - `start`, `stop`, `restart`, and `disable` print nothing when they work.
@@ -1688,8 +1697,8 @@ dmesg
 **Sample output:**
 
 ```text
-[    0.000000] Linux version 6.8.0-1015-aws ...
-[    1.234567] EXT4-fs (xvda1): mounted filesystem
+[    0.000000] Linux version 6.1.x-xx.xxx.amzn2023.x86_64 ...
+[    1.234567] XFS (nvme0n1p1): Mounting V5 Filesystem
 ```
 
 - It shows kernel-related messages.
@@ -1703,10 +1712,11 @@ ls -lh /var/log/
 **Sample output:**
 
 ```text
-total 2.0M
--rw-r----- 1 syslog adm  120K Dec  3 10:30 syslog
--rw-r----- 1 syslog adm   30K Dec  3 10:25 auth.log
-drwxr-xr-x 2 root   root 4.0K Dec  1 08:00 apt
+total 1.0M
+drwx------ 2 root root 4.0K Dec  1 08:00 audit
+-rw-r--r-- 1 root root  45K Dec  1 08:01 cloud-init.log
+-rw-r--r-- 1 root root  30K Dec  3 10:00 dnf.log
+drwxr-sr-x 3 root systemd-journal 4.0K Dec  1 08:00 journal
 ```
 
 | Log file | Used on |
@@ -1717,6 +1727,9 @@ drwxr-xr-x 2 root   root 4.0K Dec  1 08:00 apt
 | `/var/log/auth.log` | Ubuntu / Debian (authentication) |
 
 - `/var/log` is the common Linux log directory.
+- On Amazon Linux 2023, system and login logs go to the journal by default.
+- So `/var/log/messages` and `/var/log/secure` may not exist unless `rsyslog` is installed.
+- Use `journalctl` there, for example `sudo journalctl -u sshd`.
 - File names and availability depend on the Linux distribution.
 - Real-world use: check authentication errors, system errors, and service problems.
 
@@ -1906,6 +1919,7 @@ zip -r backup.zip project/
 ```
 
 - It creates a ZIP archive.
+- If the command is missing, install it with `sudo dnf install zip -y`.
 
 ### 14.5 `unzip`
 
@@ -1922,6 +1936,7 @@ Archive:  backup.zip
 ```
 
 - It extracts a ZIP archive.
+- If the command is missing, install it with `sudo dnf install unzip -y`.
 
 ---
 
@@ -2124,7 +2139,7 @@ df -h | grep /dev/
 **Sample output:**
 
 ```text
-/dev/xvda1      8.0G  3.2G  4.8G  40% /
+/dev/nvme0n1p1      8.0G  3.2G  4.8G  40% /
 ```
 
 - A pipe passes the output of one command as input to another.
@@ -2186,10 +2201,10 @@ printenv
 **Sample output:**
 
 ```text
-USER=ubuntu
-HOME=/home/ubuntu
+USER=ec2-user
+HOME=/home/ec2-user
 SHELL=/bin/bash
-PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PATH=/home/ec2-user/.local/bin:/home/ec2-user/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
 ...
 ```
 
@@ -2204,7 +2219,7 @@ echo $PATH
 **Sample output:**
 
 ```text
-/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+/home/ec2-user/.local/bin:/home/ec2-user/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
 ```
 
 - It shows the paths where Linux looks for commands.
@@ -2277,20 +2292,22 @@ crontab -l
 **Sample output:**
 
 ```text
-*/5 * * * * /home/ubuntu/health-check.sh
-0 2 * * * /home/ubuntu/backup.sh
-0 5 * * 0 /home/ubuntu/backup.sh
+*/5 * * * * /home/ec2-user/health-check.sh
+0 2 * * * /home/ec2-user/backup.sh
+0 5 * * 0 /home/ec2-user/backup.sh
 ```
 
 | Example | Entry | Meaning |
 |---|---|---|
-| 1 | `*/5 * * * * /home/ubuntu/health-check.sh` | Every 5 minutes |
-| 2 | `0 2 * * * /home/ubuntu/backup.sh` | Daily at 2 AM |
-| 3 | `0 5 * * 0 /home/ubuntu/backup.sh` | Every Sunday at 5 AM |
+| 1 | `*/5 * * * * /home/ec2-user/health-check.sh` | Every 5 minutes |
+| 2 | `0 2 * * * /home/ec2-user/backup.sh` | Daily at 2 AM |
+| 3 | `0 5 * * 0 /home/ec2-user/backup.sh` | Every Sunday at 5 AM |
 
 - `crontab -e` edits the cron jobs.
 - `crontab -l` lists the cron jobs.
 - Real-world use: schedule automatic backups, log cleanup, and server monitoring.
+- The cron service is `crond` on Amazon Linux / RHEL, so use `sudo systemctl status crond` to check it.
+- If `crontab` is missing, install it with `sudo dnf install cronie -y`, then start and enable `crond`.
 
 ---
 
@@ -2306,7 +2323,7 @@ sudo tail -50 /opt/apache-tomcat-9.0.124/logs/catalina.out
 **Sample output:**
 
 ```text
-ubuntu    9876  0.0  0.0   8000   900 pts/0   S+   10:31   0:00 grep --color=auto java
+ec2-user  9876  0.0  0.0   8000   900 pts/0   S+   10:31   0:00 grep --color=auto java
 ```
 
 - If only the `grep` line appears, the Java process is not running.
@@ -2347,7 +2364,7 @@ sudo du -sh /var/*
 
 ```text
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/xvda1      8.0G  7.9G  100M  99% /
+/dev/nvme0n1p1      8.0G  7.9G  100M  99% /
 1.2G	/var/cache
 5.8G	/var/lib
 ```
@@ -2440,11 +2457,11 @@ curl -I http://localhost:8081
 **Sample output:**
 
 ```text
-ip-10-0-1-10
+ip-10-0-1-10.ec2.internal
  10:45:00 up 2 days,  3:15,  1 user,  load average: 0.05, 0.03, 0.01
                total        used        free
 Mem:           3.8Gi       1.2Gi       1.5Gi
-/dev/xvda1      8.0G  3.2G  4.8G  40% /
+/dev/nvme0n1p1      8.0G  3.2G  4.8G  40% /
 tomcat    5678  0.8 10.0 ... /usr/bin/java ... org.apache.catalina.startup.Bootstrap start
 LISTEN 0 100 *:8081 *:* users:(("java",pid=5678,fd=45))
 HTTP/1.1 200
@@ -2551,7 +2568,7 @@ HTTP/1.1 200
 | Files | `mkdir`, `touch`, `cat`, `less`, `head`, `tail`, `cp`, `mv`, `rm` | `tail -f application.log` |
 | Search | `find`, `grep`, `locate` | `grep -i "error" application.log` |
 | Permissions | `chmod`, `chown`, `chgrp`, `umask` | `chmod 755 deploy.sh` |
-| Users | `whoami`, `id`, `who`, `useradd`, `passwd`, `usermod`, `userdel`, `su`, `sudo` | `sudo usermod -aG docker ubuntu` |
+| Users | `whoami`, `id`, `who`, `useradd`, `passwd`, `usermod`, `userdel`, `su`, `sudo` | `sudo usermod -aG docker ec2-user` |
 | System info | `uname`, `hostname`, `date`, `uptime`, `lscpu`, `free`, `top`, `ps`, `lsof` | `free -h` |
 | Disk | `df`, `du`, `lsblk`, `mount`, `fdisk -l` | `df -h` |
 | Network | `ip addr`, `ip route`, `ping`, `curl`, `wget`, `ss`, `traceroute`, `nslookup`, `hostname -I` | `sudo ss -lntp \| grep 8080` |
@@ -2563,4 +2580,4 @@ HTTP/1.1 200
 | Text tools | `echo`, `tee`, `cut`, `sort`, `uniq`, `wc`, `sed` | `sort names.txt \| uniq` |
 | Redirection | `>`, `>>`, `<`, `\|`, `2>`, `2>&1` | `./deploy.sh > deploy.log 2>&1` |
 | Variables | `printenv`, `echo $PATH`, `export`, `which`, `whereis` | `which java` |
-| Cron | `crontab -e`, `crontab -l` | `0 2 * * * /home/ubuntu/backup.sh` |
+| Cron | `crontab -e`, `crontab -l` | `0 2 * * * /home/ec2-user/backup.sh` |
