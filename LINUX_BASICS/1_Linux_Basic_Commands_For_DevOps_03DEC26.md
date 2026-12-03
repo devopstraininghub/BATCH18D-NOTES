@@ -1,6 +1,6 @@
 # Linux Basic Commands for DevOps Engineers
 
-**Topic:** Navigation, files, search, permissions, users, system, disk, network, processes, services, logs, packages, archives, text tools, variables, cron, and troubleshooting
+**Topic:** Navigation, files, search, permissions, users, system, disk, network, processes, services, logs, packages, archives, text tools, vi/vim editor, variables, cron, and troubleshooting
 
 Friends, last time we used a few Linux commands while installing Jenkins and Tomcat. Today we study the Linux commands that a DevOps engineer uses every day on a server. We go group by group and finish with a troubleshooting workflow.
 
@@ -738,23 +738,6 @@ grep -i "exception" /opt/apache-tomcat-9.0.124/logs/catalina.out
 java.lang.NullPointerException
 ```
 
-### 4.3 `locate` — find files quickly
-
-```bash
-locate myapp.war
-```
-
-**Sample output:**
-
-```text
-/home/ec2-user/myapp.war
-/opt/apache-tomcat-9.0.124/webapps/myapp.war
-```
-
-- `locate` searches a prebuilt file database.
-- It may need installation first: `sudo dnf install plocate -y`.
-- It may need a database update (`sudo updatedb`) before new files appear.
-
 ---
 
 ## 5. File Permissions
@@ -1224,7 +1207,7 @@ java    2345 jenkins  130u  IPv6  12345      0t0  TCP *:http-alt (LISTEN)
 ```
 
 - It shows open files and network connections.
-- If the command is missing, install it with `sudo dnf install lsof -y`.
+- If the command is missing, install it with `sudo yum install lsof -y`.
 - This example checks which process uses port 8080.
 - `http-alt` is the name for port 8080.
 
@@ -1242,7 +1225,7 @@ df -h
 
 ```text
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/nvme0n1p1      8.0G  3.2G  4.8G  40% /
+/dev/nvme0n1p1  8.0G  3.2G  4.8G  40% /
 tmpfs           1.9G     0  1.9G   0% /dev/shm
 ```
 
@@ -1294,73 +1277,11 @@ nvme0n1       259:0    0   8G  0 disk
 - It shows the available block devices.
 - It helps you check attached disks and partitions.
 
-### 8.4 `mount`
-
-```bash
-mount
-```
-
-**Sample output:**
-
-```text
-/dev/nvme0n1p1 on / type xfs (rw,noatime,attr2,inode64)
-tmpfs on /dev/shm type tmpfs (rw,nosuid,nodev)
-```
-
-- Without options, it shows the mounted filesystems.
-- It can also mount a filesystem.
-
-### 8.5 `fdisk -l`
-
-```bash
-sudo fdisk -l
-```
-
-**Sample output:**
-
-```text
-Disk /dev/nvme0n1: 8 GiB, 8589934592 bytes, 16777216 sectors
-Device           Start      End  Sectors Size Type
-/dev/nvme0n1p1   24576 16777182 16752607   8G Linux filesystem
-```
-
-- It shows disk partition information.
-
 ---
 
 ## 9. Networking Commands
 
-### 9.1 `ip addr`
-
-```bash
-ip addr
-```
-
-**Sample output:**
-
-```text
-2: ens5: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9001
-    inet 10.0.1.10/24 brd 10.0.1.255 scope global dynamic ens5
-```
-
-- It shows the IP addresses of the network interfaces.
-
-### 9.2 `ip route`
-
-```bash
-ip route
-```
-
-**Sample output:**
-
-```text
-default via 10.0.1.1 dev ens5
-10.0.1.0/24 dev ens5 proto kernel scope link src 10.0.1.10
-```
-
-- It shows routing information.
-
-### 9.3 `ping`
+### 9.1 `ping`
 
 ```bash
 ping google.com
@@ -1382,7 +1303,7 @@ PING google.com (142.250.x.x) 56(84) bytes of data.
 - IPs and times depend on your network.
 - Real-world use: check whether the server can reach another host.
 
-### 9.4 `curl`
+### 9.2 `curl`
 
 ```bash
 curl http://localhost:8080
@@ -1411,7 +1332,7 @@ Server: Jetty
 - The status line depends on the application. A fresh Jenkins may reply `403` until you log in.
 - Real-world use: check whether a web application is responding.
 
-### 9.5 `wget`
+### 9.3 `wget`
 
 ```bash
 wget https://example.com/file.tar.gz
@@ -1427,7 +1348,7 @@ file.tar.gz   100%[=====>]  ...
 - It downloads files from URLs.
 - The size and speed depend on the file and your network.
 
-### 9.6 `ss`
+### 9.4 `ss`
 
 ```bash
 ss -tulnp
@@ -1454,7 +1375,7 @@ LISTEN 0 50 *:8080 *:* users:(("java",pid=2345,fd=130))
 - `ss -tulnp` shows listening ports.
 - `ss -lntp | grep 8080` checks whether a process listens on port 8080.
 
-### 9.7 `traceroute`
+### 9.5 `traceroute`
 
 ```bash
 traceroute google.com
@@ -1469,10 +1390,10 @@ traceroute to google.com (142.250.x.x), 30 hops max
 ```
 
 - It shows the network route to a destination.
-- It may need installation: `sudo dnf install traceroute -y`.
+- It may need installation: `sudo yum install traceroute -y`.
 - Some networks block traceroute probes, which show as `* * *`.
 
-### 9.8 `nslookup`
+### 9.6 `nslookup`
 
 ```bash
 nslookup google.com
@@ -1489,9 +1410,9 @@ Address:  142.250.x.x
 ```
 
 - It checks DNS resolution.
-- If the command is missing, install it with `sudo dnf install bind-utils -y`.
+- If the command is missing, install it with `sudo yum install bind-utils -y`.
 
-### 9.9 `hostname -I`
+### 9.7 `hostname -I`
 
 ```bash
 hostname -I
@@ -1554,22 +1475,7 @@ pkill -f myapplication
 - It ends processes by name or pattern.
 - Be careful: it can end many matching processes.
 
-### 10.4 `nohup`
-
-```bash
-nohup ./deploy.sh > deploy.log 2>&1 &
-```
-
-**Sample output:**
-
-```text
-[1] 4321
-```
-
-- It runs a command so it keeps running after the terminal session closes.
-- `4321` is the process ID and depends on your system.
-
-### 10.5 `&`
+### 10.4 `&`
 
 ```bash
 ./backup.sh &
@@ -1583,7 +1489,7 @@ nohup ./deploy.sh > deploy.log 2>&1 &
 
 - It runs a command in the background.
 
-### 10.6 `jobs`
+### 10.5 `jobs`
 
 ```bash
 jobs
@@ -1661,49 +1567,7 @@ sudo systemctl restart docker
 
 ## 12. Log Management Commands
 
-### 12.1 `journalctl`
-
-```bash
-sudo journalctl -u jenkins
-```
-
-**Sample output:**
-
-```text
-Dec 03 09:00:12 ip-10-0-1-10 systemd[1]: Started jenkins.service - Jenkins Continuous Integration Server.
-```
-
-```bash
-sudo journalctl -u tomcat -f
-```
-
-**Sample output:**
-
-```text
-(new Tomcat service log lines appear live; press Ctrl + C to stop)
-```
-
-- `journalctl` shows the systemd journal logs.
-- `-u jenkins` shows the Jenkins service logs.
-- `-f` follows the logs live.
-- The `tomcat` example works only if Tomcat runs as a service.
-
-### 12.2 `dmesg`
-
-```bash
-dmesg
-```
-
-**Sample output:**
-
-```text
-[    0.000000] Linux version 6.1.x-xx.xxx.amzn2023.x86_64 ...
-[    1.234567] XFS (nvme0n1p1): Mounting V5 Filesystem
-```
-
-- It shows kernel-related messages.
-
-### 12.3 `/var/log`
+### 12.1 `/var/log`
 
 ```bash
 ls -lh /var/log/
@@ -1729,7 +1593,6 @@ drwxr-sr-x 3 root systemd-journal 4.0K Dec  1 08:00 journal
 - `/var/log` is the common Linux log directory.
 - On Amazon Linux 2023, system and login logs go to the journal by default.
 - So `/var/log/messages` and `/var/log/secure` may not exist unless `rsyslog` is installed.
-- Use `journalctl` there, for example `sudo journalctl -u sshd`.
 - File names and availability depend on the Linux distribution.
 - Real-world use: check authentication errors, system errors, and service problems.
 
@@ -1742,10 +1605,10 @@ drwxr-sr-x 3 root systemd-journal 4.0K Dec  1 08:00 journal
 ### 13.1 Amazon Linux / RHEL / Fedora
 
 ```bash
-sudo dnf install git -y
-sudo dnf update -y
-sudo dnf remove git -y
-sudo dnf search nginx
+sudo yum install git -y
+sudo yum update -y
+sudo yum remove git -y
+sudo yum search nginx
 ```
 
 **Sample output (for `install`):**
@@ -1764,12 +1627,11 @@ nginx.x86_64 : A high performance web server and reverse proxy server
 
 | Task | Command |
 |---|---|
-| Install a package | `sudo dnf install git -y` |
-| Update packages | `sudo dnf update -y` |
-| Remove a package | `sudo dnf remove git -y` |
-| Search a package | `sudo dnf search nginx` |
+| Install a package | `sudo yum install git -y` |
+| Update packages | `sudo yum update -y` |
+| Remove a package | `sudo yum remove git -y` |
+| Search a package | `sudo yum search nginx` |
 
-- `yum` works the same way on these systems.
 
 ### 13.2 Ubuntu / Debian
 
@@ -1919,7 +1781,7 @@ zip -r backup.zip project/
 ```
 
 - It creates a ZIP archive.
-- If the command is missing, install it with `sudo dnf install zip -y`.
+- If the command is missing, install it with `sudo yum install zip -y`.
 
 ### 14.5 `unzip`
 
@@ -1936,7 +1798,7 @@ Archive:  backup.zip
 ```
 
 - It extracts a ZIP archive.
-- If the command is missing, install it with `sudo dnf install unzip -y`.
+- If the command is missing, install it with `sudo yum install unzip -y`.
 
 ---
 
@@ -2017,24 +1879,7 @@ Suresh
 - It sorts lines.
 - The output depends on the content of `names.txt`.
 
-### 15.5 `uniq`
-
-```bash
-sort names.txt | uniq
-```
-
-**Sample output:**
-
-```text
-Anil
-Ravi
-Suresh
-```
-
-- `uniq` removes adjacent duplicate lines.
-- Sort first, so that duplicate lines become adjacent.
-
-### 15.6 `wc`
+### 15.5 `wc`
 
 ```bash
 wc -l application.log
@@ -2049,7 +1894,7 @@ wc -l application.log
 - It counts lines, words, and characters.
 - `-l` counts lines.
 
-### 15.7 `sed`
+### 15.6 `sed`
 
 ```bash
 sed 's/dev/prod/g' config.txt
@@ -2068,11 +1913,129 @@ environment=prod
 
 ---
 
-## 16. Redirection and Pipe Operators
+## 16. vi / vim Editor
+
+- `vi` and `vim` are text editors that run inside the terminal.
+- On a server there is no mouse, so we edit config files, scripts, and YAML files with `vim`.
+- If `vim` is missing, install it with `sudo yum install vim-enhanced -y`.
+- `vi` usually works without any installation.
+
+### 16.1 Basic commands: insert, save, quit
+
+| Command | Action |
+|---|---|
+| `i` | Enters Insert mode, so you can type text |
+| `Esc` | Leaves Insert mode, back to Normal / Command mode |
+| `:w` | Writes (saves) the file |
+| `:q` | Quits the editor |
+| `:wq!` | Saves and quits, forcefully (even overriding read-only warnings) |
+
+**Sample output:**
+
+```text
+$ vim b18file
+(opens the file — starts in Normal mode)
+i
+(now in Insert mode — you can type)
+Welcome to AWS DevOps
+Esc
+:wq!
+"b18file" 1L, 22C written
+$
+```
+
+- The file name `b18file` is only an example.
+- `1L, 22C` means 1 line and 22 characters were written.
+
+### 16.2 Navigation and editing commands
+
+- These go beyond `i`, `Esc`, and `:wq`.
+- This is where `vim` becomes faster than a normal editor once your fingers get used to it.
+- Type all of these in **Normal mode**.
+- Press `Esc` first.
+- In Insert mode, these letters would be typed into the file as text.
+
+| Command | Action |
+|---|---|
+| `gg` | Jump to the top (first line) of the file |
+| `G` | Jump to the bottom (last line) of the file |
+| `yy` | Copy (yank) the current line |
+| `n` + `yy` | Copy `n` lines. Example: `3yy` copies 3 lines starting from the cursor |
+| `p` | Paste after the cursor. It pastes whatever was last yanked or deleted |
+| `dd` | Delete (cut) the current line. The line is also copied, so `p` can paste it elsewhere |
+| `n` + `dd` | Delete `n` lines. Example: `3dd` deletes 3 lines |
+| `u` | Undo the last change |
+| `dw` | Delete a single word |
+| `:set nu` | Show line numbers on the left |
+| `:set nonu` | Hide line numbers again |
+| `/pattern` | Search forward for `pattern`. Examples: `/madhu`, `/touch`, `/useradd` |
+| `n` (after a search) | Jump to the next occurrence of the last search |
+
+**Sample output: searching inside a file**
+
+```text
+$ vim notes.txt
+
+:set nu
+  1 useradd madhu
+  2 passwd madhu
+  3 touch mcfile
+  4 su - madhu
+  5 userdel madhu
+
+/madhu
+  1 useradd madhu    <-- cursor jumps here (first match)
+
+n
+  4 su - madhu        <-- next match
+
+n
+  5 userdel madhu     <-- next match after that
+```
+
+**Sample output: copying and moving a line**
+
+```text
+Before (cursor on line 2):
+  1 line one
+  2 line two
+  3 line three
+
+yy      → copies "line two"
+G       → jump to last line
+p       → pastes "line two" after it
+
+After:
+  1 line one
+  2 line two
+  3 line three
+  4 line two
+```
+
+**Real-world example:** editing a Jenkinsfile or a Kubernetes YAML manifest directly over SSH.
+
+- A Jenkinsfile has 200 lines and you must check a stage block near the bottom.
+- Do not scroll line by line.
+- `G` jumps straight to the end.
+- `gg` jumps straight back to the top.
+- A teammate says there is a typo in the line with `useradd`.
+- `/useradd` finds it instantly, so you do not need to read the whole file.
+- `dd` then `p` moves a line up or down in a YAML file.
+- Cut the line with `dd`, move the cursor, and paste it back with `p`.
+
+**More examples:**
+
+- Run `:set nu` before you report a bug, so you can say "the problem is on line 42" and not "somewhere in the middle of the file".
+- Run `5dd` to delete 5 lines in one shot, for example to remove an old, unused block of environment variables from a config file.
+- Run `/ERROR` inside a large log file opened in `vim` to jump straight to the first occurrence of `ERROR`.
+
+---
+
+## 17. Redirection and Pipe Operators
 
 - These are very important for DevOps engineers.
 
-### 16.1 `>` redirect output
+### 17.1 `>` redirect output
 
 ```bash
 echo "Hello DevOps" > test.txt
@@ -2088,7 +2051,7 @@ Hello DevOps
 - It writes output into `test.txt`.
 - If the file exists, the old content is replaced.
 
-### 16.2 `>>` append output
+### 17.2 `>>` append output
 
 ```bash
 echo "New line" >> test.txt
@@ -2104,7 +2067,7 @@ New line
 
 - It adds output at the end of the file.
 
-### 16.3 `<` input redirection
+### 17.3 `<` input redirection
 
 ```bash
 sort < names.txt
@@ -2120,7 +2083,7 @@ Suresh
 
 - It takes input from `names.txt`.
 
-### 16.4 `|` pipe
+### 17.4 `|` pipe
 
 ```bash
 ps aux | grep java
@@ -2139,45 +2102,12 @@ df -h | grep /dev/
 **Sample output:**
 
 ```text
-/dev/nvme0n1p1      8.0G  3.2G  4.8G  40% /
+/dev/nvme0n1p1  8.0G  3.2G  4.8G  40% /
 ```
 
 - A pipe passes the output of one command as input to another.
 - `ps aux | grep java` shows Java-related processes.
 - `df -h | grep /dev/` filters disk information.
-
-### 16.5 `2>` redirect error
-
-```bash
-ls missing-file 2> error.log
-cat error.log
-```
-
-**Sample output:**
-
-```text
-ls: cannot access 'missing-file': No such file or directory
-```
-
-- It sends standard error to `error.log`.
-
-### 16.6 `2>&1`
-
-```bash
-./deploy.sh > deploy.log 2>&1
-cat deploy.log
-```
-
-**Sample output:**
-
-```text
-Deployment started
-Deployment completed
-```
-
-- It sends standard error to the same place as standard output.
-- This example stores normal output and error output in `deploy.log`.
-- The content depends on your script.
 
 | Operator | Meaning |
 |---|---|
@@ -2185,14 +2115,12 @@ Deployment completed
 | `>>` | Append output to a file |
 | `<` | Take input from a file |
 | `\|` | Pass output to another command |
-| `2>` | Write errors to a file |
-| `2>&1` | Send errors to the same place as normal output |
 
 ---
 
-## 17. Environment Variables
+## 18. Environment Variables
 
-### 17.1 `printenv`
+### 18.1 `printenv`
 
 ```bash
 printenv
@@ -2210,7 +2138,7 @@ PATH=/home/ec2-user/.local/bin:/home/ec2-user/bin:/usr/local/bin:/usr/bin:/usr/l
 
 - It shows the environment variables.
 
-### 17.2 `echo $PATH`
+### 18.2 `echo $PATH`
 
 ```bash
 echo $PATH
@@ -2224,7 +2152,7 @@ echo $PATH
 
 - It shows the paths where Linux looks for commands.
 
-### 17.3 `export`
+### 18.3 `export`
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto
@@ -2240,7 +2168,7 @@ echo $JAVA_HOME
 - It creates or exports an environment variable.
 - The Java path depends on how Java is installed on your server.
 
-### 17.4 `which`
+### 18.4 `which`
 
 ```bash
 which java
@@ -2254,7 +2182,7 @@ which java
 
 - It shows the location of a command.
 
-### 17.5 `whereis`
+### 18.5 `whereis`
 
 ```bash
 whereis java
@@ -2271,7 +2199,7 @@ java: /usr/bin/java /usr/share/java
 
 ---
 
-## 18. Cron Job Commands
+## 19. Cron Job Commands
 
 - Cron schedules tasks automatically.
 
@@ -2307,11 +2235,11 @@ crontab -l
 - `crontab -l` lists the cron jobs.
 - Real-world use: schedule automatic backups, log cleanup, and server monitoring.
 - The cron service is `crond` on Amazon Linux / RHEL, so use `sudo systemctl status crond` to check it.
-- If `crontab` is missing, install it with `sudo dnf install cronie -y`, then start and enable `crond`.
+- If `crontab` is missing, install it with `sudo yum install cronie -y`, then start and enable `crond`.
 
 ---
 
-## 19. Important DevOps Troubleshooting Commands
+## 20. Important DevOps Troubleshooting Commands
 
 ### Problem: application is not running
 
@@ -2364,7 +2292,7 @@ sudo du -sh /var/*
 
 ```text
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/nvme0n1p1      8.0G  7.9G  100M  99% /
+/dev/nvme0n1p1  8.0G  7.9G  100M  99% /
 1.2G	/var/cache
 5.8G	/var/lib
 ```
@@ -2411,7 +2339,6 @@ openjdk version "21.0.x" ...
 ```bash
 sudo systemctl status jenkins
 sudo systemctl restart jenkins
-sudo journalctl -u jenkins -n 100
 ```
 
 **Sample output:**
@@ -2423,11 +2350,10 @@ sudo journalctl -u jenkins -n 100
 
 - The first command checks the service.
 - The second command restarts it.
-- The third command shows the last 100 log lines.
 
 ---
 
-## 20. Real-world DevOps Scenario
+## 21. Real-world DevOps Scenario
 
 **Scenario:** a Java application on an AWS EC2 Linux server is not accessible.
 
@@ -2461,7 +2387,7 @@ ip-10-0-1-10.ec2.internal
  10:45:00 up 2 days,  3:15,  1 user,  load average: 0.05, 0.03, 0.01
                total        used        free
 Mem:           3.8Gi       1.2Gi       1.5Gi
-/dev/nvme0n1p1      8.0G  3.2G  4.8G  40% /
+/dev/nvme0n1p1  8.0G  3.2G  4.8G  40% /
 tomcat    5678  0.8 10.0 ... /usr/bin/java ... org.apache.catalina.startup.Bootstrap start
 LISTEN 0 100 *:8081 *:* users:(("java",pid=5678,fd=45))
 HTTP/1.1 200
@@ -2472,7 +2398,7 @@ HTTP/1.1 200
 
 ---
 
-## 21. Daily Useful Commands for a DevOps Engineer
+## 22. Daily Useful Commands for a DevOps Engineer
 
 | Command | Practical task |
 |---|---|
@@ -2490,11 +2416,10 @@ HTTP/1.1 200
 | `ss -tulnp` | Check listening ports |
 | `curl -I` | Test application HTTP response |
 | `systemctl` | Start, stop, and restart services |
-| `journalctl` | Troubleshoot service logs |
 
 ---
 
-## 22. Most Important Commands to Remember
+## 23. Most Important Commands to Remember
 
 | Command | Purpose |
 |---|---|
@@ -2520,38 +2445,41 @@ HTTP/1.1 200
 | `free -h` | Check memory |
 | `df -h` | Check disk space |
 | `du -sh` | Check directory size |
-| `ip addr` | Check IP address |
+| `hostname -I` | Check IP address |
 | `ping` | Test connectivity |
 | `curl` | Test URL / API |
 | `ss -tulnp` | Check listening sockets |
 | `systemctl` | Manage services |
-| `journalctl` | Check service logs |
 | `tail -f` | Monitor logs |
 | `crontab -e` | Edit cron jobs |
+| `vim` | Edit files |
 | `tar` | Archive files |
 | `java -version` | Check Java version |
 | `mvn -version` | Check Maven version |
 
 ---
 
-## 23. Easy memory trick
+## 24. Easy memory trick
 
 | Group | Commands |
 |---|---|
 | File management | `ls`, `cd`, `pwd`, `mkdir`, `touch`, `cp`, `mv`, `rm` |
-| File searching | `find`, `grep`, `locate` |
+| File searching | `find`, `grep` |
 | Permissions | `chmod`, `chown`, `chgrp` |
 | User management | `whoami`, `id`, `useradd`, `passwd`, `usermod`, `sudo` |
 | System monitoring | `top`, `ps`, `free`, `df`, `du`, `uptime` |
-| Networking | `ip`, `ping`, `curl`, `wget`, `ss`, `nslookup` |
-| Service management | `systemctl`, `journalctl` |
+| Networking | `hostname -I`, `ping`, `curl`, `wget`, `ss`, `nslookup` |
+| Service management | `systemctl` |
 | Log management | `cat`, `less`, `head`, `tail`, `grep` |
+| Editing files | `vim` |
 | Automation | `crontab` |
 | Archiving | `tar`, `gzip`, `zip`, `unzip` |
 
 - **`find` looks for the file. `grep` looks inside the file.** Find the box, then grep reads the paper inside.
 - **`cp` = copy, `mv` = cut and paste or rename.** After `mv`, the old place is empty.
 - **`>` = replace. `>>` = add at the end.** Two arrows go to the end of the file.
+- **vim: `i` = type, `Esc` = stop typing, `:wq!` = save and leave.** Commands like `dd` and `yy` work only after `Esc`.
+- **`yy` = copy, `dd` = cut, `p` = paste.** The double letter means "the whole line".
 - **`chmod` = who may do what. `chown` = who owns it.** "Mod" is mode, "own" is owner.
 - **`df` = disk free (whole disk). `du` = disk usage (one folder).**
 - **`kill` asks the process to stop. `kill -9` forces it.** Ask first, force last.
@@ -2560,24 +2488,25 @@ HTTP/1.1 200
 
 ---
 
-## 24. Quick Recap Table
+## 25. Quick Recap Table
 
 | Area | Key commands | Example |
 |---|---|---|
 | Navigation | `pwd`, `ls`, `cd`, `clear`, `history` | `cd /var/lib/jenkins/workspace/` |
 | Files | `mkdir`, `touch`, `cat`, `less`, `head`, `tail`, `cp`, `mv`, `rm` | `tail -f application.log` |
-| Search | `find`, `grep`, `locate` | `grep -i "error" application.log` |
+| Search | `find`, `grep` | `grep -i "error" application.log` |
 | Permissions | `chmod`, `chown`, `chgrp`, `umask` | `chmod 755 deploy.sh` |
 | Users | `whoami`, `id`, `who`, `useradd`, `passwd`, `usermod`, `userdel`, `su`, `sudo` | `sudo usermod -aG docker ec2-user` |
 | System info | `uname`, `hostname`, `date`, `uptime`, `lscpu`, `free`, `top`, `ps`, `lsof` | `free -h` |
-| Disk | `df`, `du`, `lsblk`, `mount`, `fdisk -l` | `df -h` |
-| Network | `ip addr`, `ip route`, `ping`, `curl`, `wget`, `ss`, `traceroute`, `nslookup`, `hostname -I` | `sudo ss -lntp \| grep 8080` |
-| Processes | `kill`, `kill -9`, `pkill`, `nohup`, `&`, `jobs` | `nohup ./deploy.sh > deploy.log 2>&1 &` |
+| Disk | `df`, `du`, `lsblk` | `df -h` |
+| Network | `ping`, `curl`, `wget`, `ss`, `traceroute`, `nslookup`, `hostname -I` | `sudo ss -lntp \| grep 8080` |
+| Processes | `kill`, `kill -9`, `pkill`, `&`, `jobs` | `./backup.sh &` |
 | Services | `systemctl` | `sudo systemctl restart jenkins` |
-| Logs | `journalctl`, `dmesg`, `/var/log` | `sudo journalctl -u jenkins -n 100` |
-| Packages | `dnf`, `apt` | `sudo dnf install git -y` |
+| Logs | `/var/log` | `ls -lh /var/log/` |
+| Packages | `yum`, `apt` | `sudo yum install git -y` |
 | Archives | `tar`, `gzip`, `gunzip`, `zip`, `unzip` | `tar -czvf backup.tar.gz project/` |
-| Text tools | `echo`, `tee`, `cut`, `sort`, `uniq`, `wc`, `sed` | `sort names.txt \| uniq` |
-| Redirection | `>`, `>>`, `<`, `\|`, `2>`, `2>&1` | `./deploy.sh > deploy.log 2>&1` |
+| Text tools | `echo`, `tee`, `cut`, `sort`, `wc`, `sed` | `wc -l application.log` |
+| Redirection | `>`, `>>`, `<`, `\|` | `ps aux \| grep java` |
 | Variables | `printenv`, `echo $PATH`, `export`, `which`, `whereis` | `which java` |
+| Editor | `vim` | `vim b18file` |
 | Cron | `crontab -e`, `crontab -l` | `0 2 * * * /home/ec2-user/backup.sh` |
