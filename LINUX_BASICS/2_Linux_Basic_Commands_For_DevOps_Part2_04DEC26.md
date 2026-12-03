@@ -1,410 +1,17 @@
-# Linux Basic Commands for DevOps Engineers
+# Linux Basic Commands for DevOps Engineers: Part 2
 
-**Topic:** Navigation, files, search, permissions, users, system, disk, network, processes, services, logs, packages, archives, text tools, vi/vim editor, variables, cron, and troubleshooting
+**Topic:** File viewing and copying, search, permissions, processes, networking, services, logs, packages, archives, text tools, vim search, redirection, variables, cron, and troubleshooting
 
-Friends, last time we used a few Linux commands while installing Jenkins and Tomcat. Today we study the Linux commands that a DevOps engineer uses every day on a server. We go group by group and finish with a troubleshooting workflow.
+Friends, on 3 December we covered the first set of Linux commands: files and directories, vim basics, packages, `tar`, services, users, the filesystem layout, and disk checks. Today we cover the rest of the daily commands. We finish with a troubleshooting workflow you can use on a real server.
 
 - Sample outputs below use an Amazon Linux 2023 server (RHEL style) with the user `ec2-user`.
 - User names, paths, sizes, dates, IPs, and versions on your server will be different.
 
 ---
 
-## 1. Introduction to Linux
+## 1. File Viewing, Copying and Moving
 
-- Linux is an open-source operating system.
-- It is widely used in servers, cloud infrastructure, and DevOps environments.
-
-| # | Why DevOps engineers use Linux |
-|---|---|
-| 1 | Manage cloud servers |
-| 2 | Install and configure software |
-| 3 | Manage files and directories |
-| 4 | Monitor CPU, RAM, and disk usage |
-| 5 | Manage users and permissions |
-| 6 | Troubleshoot application issues |
-| 7 | Manage Jenkins, Docker, and Kubernetes |
-| 8 | Automate tasks using shell scripts |
-
-**Real-world example:** a DevOps engineer receives an AWS EC2 Linux server. The engineer uses Linux commands to:
-
-- Connect to the server.
-- Install Java and Jenkins.
-- Configure Tomcat.
-- Check application logs.
-- Monitor disk usage.
-- Restart services.
-
----
-
-## 2. Basic Navigation Commands
-
-### 2.1 `pwd` — print working directory
-
-- It shows the current directory.
-
-```bash
-pwd
-```
-
-**Sample output:**
-
-```text
-/home/ec2-user
-```
-
-- We are inside the `ec2-user` home directory.
-- Real-world use: check your directory before you run scripts or change files.
-
-### 2.2 `ls` — list files and directories
-
-```bash
-ls
-```
-
-**Sample output:**
-
-```text
-deploy.sh  devops  myapp.war  test.txt
-```
-
-```bash
-ls -l
-```
-
-**Sample output:**
-
-```text
-total 12
--rwxr-xr-x 1 ec2-user ec2-user   45 Dec  3 10:00 deploy.sh
-drwxr-xr-x 2 ec2-user ec2-user 4096 Dec  3 10:01 devops
--rw-r--r-- 1 ec2-user ec2-user 5120 Dec  3 10:02 myapp.war
--rw-r--r-- 1 ec2-user ec2-user    0 Dec  3 10:03 test.txt
-```
-
-```bash
-ls -a
-```
-
-**Sample output:**
-
-```text
-.  ..  .bashrc  .profile  deploy.sh  devops  myapp.war  test.txt
-```
-
-```bash
-ls -lh
-```
-
-**Sample output:**
-
-```text
--rw-r--r-- 1 ec2-user ec2-user 5.0K Dec  3 10:02 myapp.war
-```
-
-```bash
-ls -ltr
-```
-
-**Sample output:**
-
-```text
--rwxr-xr-x 1 ec2-user ec2-user   45 Dec  3 10:00 deploy.sh
-drwxr-xr-x 2 ec2-user ec2-user 4096 Dec  3 10:01 devops
--rw-r--r-- 1 ec2-user ec2-user 5120 Dec  3 10:02 myapp.war
--rw-r--r-- 1 ec2-user ec2-user    0 Dec  3 10:03 test.txt
-```
-
-```bash
-ls -R
-```
-
-**Sample output:**
-
-```text
-.:
-deploy.sh  devops  myapp.war  test.txt
-
-./devops:
-linux
-```
-
-| Command | What it shows |
-|---|---|
-| `ls` | Files and directories |
-| `ls -l` | Detailed information |
-| `ls -a` | Hidden files also |
-| `ls -lh` | File sizes in human-readable format |
-| `ls -ltr` | Sorted by modification time, older entries first |
-| `ls -R` | Directories recursively |
-
-**Real-world use:** check whether the application WAR file is inside the Tomcat `webapps` directory.
-
-```bash
-ls -lh /opt/apache-tomcat-9.0.124/webapps/
-```
-
-**Sample output:**
-
-```text
-total 8.0K
-drwxr-x--- 7 root root 4.0K Dec  2 11:00 ROOT
-drwxr-x--- 5 root root 4.0K Dec  2 11:00 manager
--rw-r--r-- 1 root root  44K Dec  3 10:30 facebook-20.1.0.war
-```
-
-- The list depends on what is deployed on your server.
-
-### 2.3 `cd` — change directory
-
-```bash
-cd /home/ec2-user
-pwd
-```
-
-**Sample output:**
-
-```text
-/home/ec2-user
-```
-
-- Moves to the `ec2-user` directory.
-
-```bash
-cd ..
-pwd
-```
-
-**Sample output:**
-
-```text
-/home
-```
-
-- Moves one level back (to the parent directory).
-
-```bash
-cd /
-pwd
-```
-
-**Sample output:**
-
-```text
-/
-```
-
-- Moves to the root directory.
-
-```bash
-cd ~
-pwd
-```
-
-**Sample output:**
-
-```text
-/home/ec2-user
-```
-
-- Moves to the current user's home directory.
-
-```bash
-cd -
-```
-
-**Sample output:**
-
-```text
-/
-```
-
-- Moves to the previous working directory and prints its path.
-
-**Real-world use:** move to the Jenkins workspace.
-
-```bash
-cd /var/lib/jenkins/workspace/
-pwd
-```
-
-**Sample output:**
-
-```text
-/var/lib/jenkins/workspace
-```
-
-### 2.4 `clear` — clear the terminal
-
-```bash
-clear
-```
-
-**Sample output:**
-
-```text
-(the screen becomes empty)
-```
-
-- Shortcut: `Ctrl + L`.
-
-### 2.5 `history` — command history
-
-```bash
-history
-```
-
-**Sample output:**
-
-```text
-    1  pwd
-    2  ls -l
-    3  cd /var/lib/jenkins/workspace/
-    4  history
-```
-
-```bash
-history 10
-```
-
-**Sample output:**
-
-```text
-   95  df -h
-   96  free -h
-   ...
-  104  history 10
-```
-
-- `history 10` shows the last 10 commands.
-- The commands depend on what you typed.
-- Real-world use: find a command you ran earlier during troubleshooting.
-
----
-
-## 3. File and Directory Management
-
-### 3.1 `mkdir` — make directory
-
-```bash
-mkdir devops
-ls
-```
-
-**Sample output:**
-
-```text
-devops
-```
-
-```bash
-mkdir project1 project2
-ls
-```
-
-**Sample output:**
-
-```text
-devops  project1  project2
-```
-
-```bash
-mkdir -p devops/linux/commands
-ls -R devops
-```
-
-**Sample output:**
-
-```text
-devops:
-linux
-
-devops/linux:
-commands
-
-devops/linux/commands:
-```
-
-- `mkdir devops` creates one directory.
-- `mkdir project1 project2` creates two directories.
-- `mkdir -p` creates the parent directories if they do not exist.
-- Real-world use: create a directory for deployment scripts.
-
-### 3.2 `touch` — create an empty file
-
-```bash
-touch test.txt
-touch deploy.sh
-ls -l test.txt deploy.sh
-```
-
-**Sample output:**
-
-```text
--rw-r--r-- 1 ec2-user ec2-user 0 Dec  3 10:05 deploy.sh
--rw-r--r-- 1 ec2-user ec2-user 0 Dec  3 10:05 test.txt
-```
-
-- `touch test.txt` creates `test.txt` if it does not exist.
-- `touch deploy.sh` creates a deployment shell script file.
-
-### 3.3 `cat` — display file content
-
-```bash
-echo "Welcome to DevOps" > test.txt
-cat test.txt
-```
-
-**Sample output:**
-
-```text
-Welcome to DevOps
-```
-
-```bash
-echo "Linux is fun" > file2.txt
-cat test.txt file2.txt
-```
-
-**Sample output:**
-
-```text
-Welcome to DevOps
-Linux is fun
-```
-
-```bash
-cat -n test.txt
-```
-
-**Sample output:**
-
-```text
-     1	Welcome to DevOps
-```
-
-- `cat file1 file2` shows both files.
-- `cat -n` adds line numbers.
-- Real-world use: check configuration files and scripts.
-
-```bash
-cat /etc/os-release
-```
-
-**Sample output:**
-
-```text
-NAME="Amazon Linux"
-VERSION="2023"
-ID="amzn"
-ID_LIKE="fedora"
-VERSION_ID="2023"
-PRETTY_NAME="Amazon Linux 2023"
-...
-```
-
-- The OS name and version depend on your server.
-
-### 3.4 `less` — view large files
+### 1.1 `less` — view large files
 
 ```bash
 less application.log
@@ -425,7 +32,7 @@ less application.log
 
 - Real-world use: read large Jenkins or application log files.
 
-### 3.5 `head` — first lines
+### 1.2 `head` — first lines
 
 ```bash
 head application.log
@@ -452,7 +59,7 @@ head -20 application.log
 - By default, `head` shows the first 10 lines.
 - `head -20` shows the first 20 lines.
 
-### 3.6 `tail` — last lines
+### 1.3 `tail` — last lines
 
 ```bash
 tail application.log
@@ -500,7 +107,7 @@ tail -f /opt/apache-tomcat-9.0.124/logs/catalina.out
 03-Dec-2026 10:50:12.345 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [1234] milliseconds
 ```
 
-### 3.7 `cp` — copy files
+### 1.4 `cp` — copy files
 
 ```bash
 cp source.txt destination.txt
@@ -539,7 +146,7 @@ project1
 - `cp -r` copies a directory recursively.
 - If `project2` already exists, `cp -r project1 project2` puts `project1` inside it.
 
-### 3.8 `mv` — move or rename files
+### 1.5 `mv` — move or rename files
 
 ```bash
 mv old.txt new.txt
@@ -566,61 +173,11 @@ ROOT  manager  myapp.war
 - `mv old.txt new.txt` renames a file.
 - `mv myapp.war .../webapps/` moves the file to another directory.
 
-### 3.9 `rm` — remove files
-
-```bash
-rm test.txt
-```
-
-**Sample output:**
-
-```text
-(no output when the file is removed)
-```
-
-```bash
-rmdir empty-directory
-```
-
-**Sample output:**
-
-```text
-(no output when the empty directory is removed)
-```
-
-```bash
-rm -r directory-name
-```
-
-**Sample output:**
-
-```text
-(no output when the directory and its contents are removed)
-```
-
-```bash
-rm -rf directory-name
-```
-
-**Sample output:**
-
-```text
-(no output, and no error even if the name does not exist)
-```
-
-- `rm` removes a file.
-- `rmdir` removes an empty directory.
-- `rm -r` removes a directory and its contents.
-- `rm -rf` removes a directory and its contents by force, without asking.
-- Be very careful with `rm -rf`, especially with root privileges.
-- Be very careful with `rm -rf` when you use variables in scripts.
-- Real-world use: remove temporary files from a build workspace.
-
 ---
 
-## 4. File Searching Commands
+## 2. File Searching Commands
 
-### 4.1 `find` — search files and directories
+### 2.1 `find` — search files and directories
 
 ```bash
 find /home/ec2-user -name "test.txt"
@@ -675,7 +232,7 @@ find /tmp -type f -mtime +7
 - The results depend on the files on your server.
 - Real-world use: find a missing application artifact on a server.
 
-### 4.2 `grep` — search text
+### 2.2 `grep` — search text
 
 ```bash
 grep "ERROR" application.log
@@ -740,9 +297,9 @@ java.lang.NullPointerException
 
 ---
 
-## 5. File Permissions
+## 3. File Permissions
 
-### 5.1 `chmod` — change file permissions
+### 3.1 `chmod` — change file permissions
 
 - `chmod` changes the permissions of a file or directory.
 - Every file has three sets of permissions: owner, group, and others.
@@ -896,7 +453,7 @@ ls -l mykey.pem
 | `700` | rwx | --- | --- | Private scripts |
 | `600` | rw- | --- | --- | Private keys |
 
-### 5.2 `chown` — change ownership
+### 3.2 `chown` — change ownership
 
 ```bash
 sudo chown ec2-user:ec2-user test.txt
@@ -926,48 +483,9 @@ sudo chown -R tomcat:tomcat /opt/apache-tomcat-9.0.124
 
 ---
 
-## 6. User Management Commands
+## 4. Logged-in Users
 
-### 6.1 `whoami`
-
-```bash
-whoami
-```
-
-**Sample output:**
-
-```text
-ec2-user
-```
-
-- It shows the current logged-in user name.
-
-### 6.2 `id`
-
-```bash
-id
-```
-
-**Sample output:**
-
-```text
-uid=1000(ec2-user) gid=1000(ec2-user) groups=1000(ec2-user),4(adm),10(wheel),190(systemd-journal)
-```
-
-```bash
-id ec2-user
-```
-
-**Sample output:**
-
-```text
-uid=1000(ec2-user) gid=1000(ec2-user) groups=1000(ec2-user),4(adm),10(wheel),190(systemd-journal)
-```
-
-- `id` shows user ID and group information.
-- `id ec2-user` shows the details of the `ec2-user` user.
-
-### 6.3 `who`
+### 4.1 `who`
 
 ```bash
 who
@@ -981,248 +499,11 @@ ec2-user pts/0   2026-12-03 10:00 (203.0.113.10)
 
 - It shows the users who are logged in now.
 
-### 6.4 `useradd` / `adduser`
-
-```bash
-sudo useradd devops
-id devops
-```
-
-**Sample output:**
-
-```text
-uid=1001(devops) gid=1001(devops) groups=1001(devops)
-```
-
-```bash
-sudo adduser devops
-```
-
-**Sample output:**
-
-```text
-Adding user `devops' ...
-New password:
-```
-
-- `useradd` creates a user.
-- On Ubuntu, `adduser` creates a user interactively (the sample output above is from Ubuntu).
-- On Amazon Linux / RHEL, `adduser` is the same as `useradd`.
-- Use one of them for a given user name, not both.
-
-### 6.5 `passwd`
-
-```bash
-sudo passwd devops
-```
-
-**Sample output:**
-
-```text
-Changing password for user devops.
-New password:
-Retype new password:
-passwd: all authentication tokens updated successfully.
-```
-
-- It sets or changes a user's password.
-
-### 6.6 `usermod`
-
-```bash
-sudo usermod -aG docker ec2-user
-id ec2-user
-```
-
-**Sample output:**
-
-```text
-uid=1000(ec2-user) gid=1000(ec2-user) groups=1000(ec2-user),4(adm),10(wheel),190(systemd-journal),992(docker)
-```
-
-- It changes user account properties.
-- This example adds `ec2-user` to the `docker` group.
-- `-aG` adds the group without removing the existing groups.
-
-### 6.7 `userdel`
-
-```bash
-sudo userdel devops
-```
-
-**Sample output:**
-
-```text
-(no output when the user is deleted)
-```
-
-- It deletes a user account.
-
-### 6.8 `su`
-
-```bash
-su - devops
-```
-
-**Sample output:**
-
-```text
-Password:
-[devops@ip-10-0-1-10 ~]$
-```
-
-- It switches to another user.
-
-### 6.9 `sudo`
-
-```bash
-sudo systemctl restart jenkins
-```
-
-**Sample output:**
-
-```text
-(no output when the restart works)
-```
-
-- It runs a command with elevated privileges, if your user is allowed.
-- Real-world use: restart Jenkins or install packages.
-
 ---
 
-## 7. System Information Commands
+## 5. Process and Open Port Information
 
-### 7.1 `uname`
-
-```bash
-uname -a
-```
-
-**Sample output:**
-
-```text
-Linux ip-10-0-1-10.ec2.internal 6.1.x-xx.xxx.amzn2023.x86_64 #1 SMP PREEMPT_DYNAMIC x86_64 x86_64 x86_64 GNU/Linux
-```
-
-- It shows kernel and machine information.
-
-### 7.2 `hostname`
-
-```bash
-hostname
-```
-
-**Sample output:**
-
-```text
-ip-10-0-1-10.ec2.internal
-```
-
-### 7.3 `hostnamectl`
-
-```bash
-hostnamectl
-```
-
-**Sample output:**
-
-```text
- Static hostname: ip-10-0-1-10.ec2.internal
-       Icon name: computer-vm
-  Operating System: Amazon Linux 2023
-            Kernel: Linux 6.1.x-xx.xxx.amzn2023.x86_64
-```
-
-- It shows or changes hostname information on systems that use systemd.
-
-### 7.4 `date`
-
-```bash
-date
-```
-
-**Sample output:**
-
-```text
-Thu Dec  3 10:30:00 UTC 2026
-```
-
-### 7.5 `uptime`
-
-```bash
-uptime
-```
-
-**Sample output:**
-
-```text
- 10:30:00 up 2 days,  3:15,  1 user,  load average: 0.05, 0.03, 0.01
-```
-
-- It shows how long the server has been running.
-- It shows the system load averages.
-
-### 7.6 `lscpu`
-
-```bash
-lscpu
-```
-
-**Sample output:**
-
-```text
-Architecture:        x86_64
-CPU(s):              2
-Model name:          Intel(R) Xeon(R) ...
-```
-
-- It shows CPU information.
-
-### 7.7 `free`
-
-```bash
-free -h
-```
-
-**Sample output:**
-
-```text
-               total        used        free      shared  buff/cache   available
-Mem:           3.8Gi       1.2Gi       1.5Gi        10Mi       1.1Gi       2.4Gi
-Swap:             0B          0B          0B
-```
-
-- It shows RAM usage.
-- Real-world use: check available memory when an application runs slowly.
-
-### 7.8 `top`
-
-```bash
-top
-```
-
-**Sample output:**
-
-```text
-top - 10:30:00 up 2 days,  1 user,  load average: 0.05, 0.03, 0.01
-Tasks: 110 total,   1 running, 109 sleeping
-%Cpu(s):  1.0 us,  0.5 sy, 98.5 id
-MiB Mem :   3900.0 total,   1500.0 free,   1200.0 used
-  PID USER      PR  NI    VIRT    RES  %CPU  %MEM  COMMAND
- 2345 jenkins   20   0 4500000 650000   1.3  16.0  java
-```
-
-| # | `top` helps you check |
-|---|---|
-| 1 | CPU usage |
-| 2 | Memory usage |
-| 3 | Running processes |
-| 4 | System load |
-
-- Press `q` to exit.
-- The numbers change every few seconds.
-
-### 7.9 `ps`
+### 5.1 `ps`
 
 ```bash
 ps aux
@@ -1252,7 +533,7 @@ ec2-user  9876  0.0  0.0   8000   900 pts/0   S+   10:31   0:00 grep --color=aut
 - The last line is the `grep` command itself.
 - Real-world use: check whether the Tomcat or Jenkins Java process is running.
 
-### 7.10 `lsof`
+### 5.2 `lsof`
 
 ```bash
 sudo lsof -i :8080
@@ -1272,75 +553,9 @@ java    2345 jenkins  130u  IPv6  12345      0t0  TCP *:http-alt (LISTEN)
 
 ---
 
-## 8. Disk and Storage Management
+## 6. Networking Commands
 
-### 8.1 `df` — disk free
-
-```bash
-df -h
-```
-
-**Sample output:**
-
-```text
-Filesystem      Size  Used Avail Use% Mounted on
-/dev/nvme0n1p1  8.0G  3.2G  4.8G  40% /
-tmpfs           1.9G     0  1.9G   0% /dev/shm
-```
-
-- It shows filesystem disk space usage.
-- Real-world use: check whether the Jenkins server disk is full.
-
-### 8.2 `du` — disk usage
-
-```bash
-du -sh /var/lib/jenkins
-```
-
-**Sample output:**
-
-```text
-850M	/var/lib/jenkins
-```
-
-```bash
-du -sh /opt/apache-tomcat-9.0.124
-```
-
-**Sample output:**
-
-```text
-15M	/opt/apache-tomcat-9.0.124
-```
-
-- `du -sh` shows the total size of a directory.
-- The first example shows the Jenkins directory size.
-- The second example shows the Tomcat directory size.
-
-### 8.3 `lsblk`
-
-```bash
-lsblk
-```
-
-**Sample output:**
-
-```text
-NAME          MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS
-nvme0n1       259:0    0   8G  0 disk
-├─nvme0n1p1   259:1    0   8G  0 part /
-├─nvme0n1p127 259:2    0   1M  0 part
-└─nvme0n1p128 259:3    0  10M  0 part /boot/efi
-```
-
-- It shows the available block devices.
-- It helps you check attached disks and partitions.
-
----
-
-## 9. Networking Commands
-
-### 9.1 `ping`
+### 6.1 `ping`
 
 ```bash
 ping google.com
@@ -1362,7 +577,7 @@ PING google.com (142.250.x.x) 56(84) bytes of data.
 - IPs and times depend on your network.
 - Real-world use: check whether the server can reach another host.
 
-### 9.2 `curl`
+### 6.2 `curl`
 
 ```bash
 curl http://localhost:8080
@@ -1391,23 +606,7 @@ Server: Jetty
 - The status line depends on the application. A fresh Jenkins may reply `403` until you log in.
 - Real-world use: check whether a web application is responding.
 
-### 9.3 `wget`
-
-```bash
-wget https://example.com/file.tar.gz
-```
-
-**Sample output:**
-
-```text
-Saving to: ‘file.tar.gz’
-file.tar.gz   100%[=====>]  ...
-```
-
-- It downloads files from URLs.
-- The size and speed depend on the file and your network.
-
-### 9.4 `ss`
+### 6.3 `ss`
 
 ```bash
 ss -tulnp
@@ -1434,7 +633,7 @@ LISTEN 0 50 *:8080 *:* users:(("java",pid=2345,fd=130))
 - `ss -tulnp` shows listening ports.
 - `ss -lntp | grep 8080` checks whether a process listens on port 8080.
 
-### 9.5 `traceroute`
+### 6.4 `traceroute`
 
 ```bash
 traceroute google.com
@@ -1452,7 +651,7 @@ traceroute to google.com (142.250.x.x), 30 hops max
 - It may need installation: `sudo yum install traceroute -y`.
 - Some networks block traceroute probes, which show as `* * *`.
 
-### 9.6 `nslookup`
+### 6.5 `nslookup`
 
 ```bash
 nslookup google.com
@@ -1471,25 +670,11 @@ Address:  142.250.x.x
 - It checks DNS resolution.
 - If the command is missing, install it with `sudo yum install bind-utils -y`.
 
-### 9.7 `hostname -I`
-
-```bash
-hostname -I
-```
-
-**Sample output:**
-
-```text
-10.0.1.10
-```
-
-- It shows the IP addresses assigned to the server.
-
 ---
 
-## 10. Process Management Commands
+## 7. Process Management Commands
 
-### 10.1 `kill`
+### 7.1 `kill`
 
 ```bash
 kill 1234
@@ -1504,7 +689,7 @@ kill 1234
 - It ends a process by its process ID.
 - It sends the default termination signal.
 
-### 10.2 `kill -9`
+### 7.2 `kill -9`
 
 ```bash
 kill -9 1234
@@ -1519,7 +704,7 @@ kill -9 1234
 - It forcefully ends a process.
 - Use it only when normal termination does not work.
 
-### 10.3 `pkill`
+### 7.3 `pkill`
 
 ```bash
 pkill -f myapplication
@@ -1534,7 +719,7 @@ pkill -f myapplication
 - It ends processes by name or pattern.
 - Be careful: it can end many matching processes.
 
-### 10.4 `&`
+### 7.4 `&`
 
 ```bash
 ./backup.sh &
@@ -1550,7 +735,7 @@ pkill -f myapplication
 
 ---
 
-## 11. Service Management: `systemctl`
+## 8. Service Management: `systemctl`
 
 - `systemctl` manages Linux services on systemd-based systems.
 
@@ -1610,9 +795,9 @@ sudo systemctl restart docker
 
 ---
 
-## 12. Log Management Commands
+## 9. Log Management Commands
 
-### 12.1 `/var/log`
+### 9.1 `/var/log`
 
 ```bash
 ls -lh /var/log/
@@ -1643,11 +828,11 @@ drwxr-sr-x 3 root systemd-journal 4.0K Dec  1 08:00 journal
 
 ---
 
-## 13. Package Management Commands
+## 10. Package Management Commands
 
 - Package commands depend on the Linux distribution.
 
-### 13.1 Amazon Linux / RHEL / Fedora
+### 10.1 Amazon Linux / RHEL / Fedora
 
 ```bash
 sudo yum install git -y
@@ -1678,7 +863,7 @@ nginx.x86_64 : A high performance web server and reverse proxy server
 | Search a package | `sudo yum search nginx` |
 
 
-### 13.2 Ubuntu / Debian
+### 10.2 Ubuntu / Debian
 
 ```bash
 sudo apt update
@@ -1713,9 +898,9 @@ nginx/noble 1.24.0-2ubuntu7 amd64
 
 ---
 
-## 14. Archive and Compression Commands
+## 11. Archive and Compression Commands
 
-### 14.1 `tar`
+### 11.1 `tar`
 
 ```bash
 tar -cvf backup.tar project/
@@ -1782,7 +967,7 @@ project/app.txt
 
 - The listed file names depend on what is inside your archive.
 
-### 14.2 `gzip`
+### 11.2 `gzip`
 
 ```bash
 gzip application.log
@@ -1797,7 +982,7 @@ application.log.gz
 
 - It compresses a file and creates `application.log.gz`.
 
-### 14.3 `gunzip`
+### 11.3 `gunzip`
 
 ```bash
 gunzip application.log.gz
@@ -1812,7 +997,7 @@ application.log
 
 - It extracts a gzip file.
 
-### 14.4 `zip`
+### 11.4 `zip`
 
 ```bash
 zip -r backup.zip project/
@@ -1828,7 +1013,7 @@ zip -r backup.zip project/
 - It creates a ZIP archive.
 - If the command is missing, install it with `sudo yum install zip -y`.
 
-### 14.5 `unzip`
+### 11.5 `unzip`
 
 ```bash
 unzip backup.zip
@@ -1847,9 +1032,9 @@ Archive:  backup.zip
 
 ---
 
-## 15. Text Processing Commands
+## 12. Text Processing Commands
 
-### 15.1 `echo`
+### 12.1 `echo`
 
 ```bash
 echo "Welcome to DevOps"
@@ -1863,7 +1048,7 @@ Welcome to DevOps
 
 - It shows text or variable values.
 
-### 15.2 `tee`
+### 12.2 `tee`
 
 ```bash
 echo "Deployment started" | tee deploy.log
@@ -1891,7 +1076,7 @@ Deployment completed
 - `tee` shows the output and also writes it to a file.
 - `tee -a` appends to the file.
 
-### 15.3 `cut`
+### 12.3 `cut`
 
 ```bash
 echo "Java,Maven,Jenkins" | cut -d',' -f2
@@ -1907,7 +1092,7 @@ Maven
 - `-d','` sets the separator.
 - `-f2` selects the second field.
 
-### 15.4 `sort`
+### 12.4 `sort`
 
 ```bash
 sort names.txt
@@ -1924,7 +1109,7 @@ Suresh
 - It sorts lines.
 - The output depends on the content of `names.txt`.
 
-### 15.5 `wc`
+### 12.5 `wc`
 
 ```bash
 wc -l application.log
@@ -1939,7 +1124,7 @@ wc -l application.log
 - It counts lines, words, and characters.
 - `-l` counts lines.
 
-### 15.6 `sed`
+### 12.6 `sed`
 
 ```bash
 sed 's/dev/prod/g' config.txt
@@ -1958,58 +1143,13 @@ environment=prod
 
 ---
 
-## 16. vi / vim Editor
+## 13. vim Editor: Search and Line Numbers
 
-- `vi` and `vim` are text editors that run inside the terminal.
-- On a server there is no mouse, so we edit config files, scripts, and YAML files with `vim`.
-- If `vim` is missing, install it with `sudo yum install vim-enhanced -y`.
-- `vi` usually works without any installation.
-
-### 16.1 Basic commands: insert, save, quit
-
-| Command | Action |
-|---|---|
-| `i` | Enters Insert mode, so you can type text |
-| `Esc` | Leaves Insert mode, back to Normal / Command mode |
-| `:w` | Writes (saves) the file |
-| `:q` | Quits the editor |
-| `:wq!` | Saves and quits, forcefully (even overriding read-only warnings) |
-
-**Sample output:**
-
-```text
-$ vim b18file
-(opens the file — starts in Normal mode)
-i
-(now in Insert mode — you can type)
-Welcome to AWS DevOps
-Esc
-:wq!
-"b18file" 1L, 22C written
-$
-```
-
-- The file name `b18file` is only an example.
-- `1L, 22C` means 1 line and 22 characters were written.
-
-### 16.2 Navigation and editing commands
-
-- These go beyond `i`, `Esc`, and `:wq`.
-- This is where `vim` becomes faster than a normal editor once your fingers get used to it.
-- Type all of these in **Normal mode**.
-- Press `Esc` first.
+- Type these in **Normal mode**. Press `Esc` first.
 - In Insert mode, these letters would be typed into the file as text.
 
 | Command | Action |
 |---|---|
-| `gg` | Jump to the top (first line) of the file |
-| `G` | Jump to the bottom (last line) of the file |
-| `yy` | Copy (yank) the current line |
-| `n` + `yy` | Copy `n` lines. Example: `3yy` copies 3 lines starting from the cursor |
-| `p` | Paste after the cursor. It pastes whatever was last yanked or deleted |
-| `dd` | Delete (cut) the current line. The line is also copied, so `p` can paste it elsewhere |
-| `n` + `dd` | Delete `n` lines. Example: `3dd` deletes 3 lines |
-| `u` | Undo the last change |
 | `dw` | Delete a single word |
 | `:set nu` | Show line numbers on the left |
 | `:set nonu` | Hide line numbers again |
@@ -2038,35 +1178,10 @@ n
   5 userdel madhu     <-- next match after that
 ```
 
-**Sample output: copying and moving a line**
-
-```text
-Before (cursor on line 2):
-  1 line one
-  2 line two
-  3 line three
-
-yy      → copies "line two"
-G       → jump to last line
-p       → pastes "line two" after it
-
-After:
-  1 line one
-  2 line two
-  3 line three
-  4 line two
-```
-
 **Real-world example:** editing a Jenkinsfile or a Kubernetes YAML manifest directly over SSH.
 
-- A Jenkinsfile has 200 lines and you must check a stage block near the bottom.
-- Do not scroll line by line.
-- `G` jumps straight to the end.
-- `gg` jumps straight back to the top.
 - A teammate says there is a typo in the line with `useradd`.
 - `/useradd` finds it instantly, so you do not need to read the whole file.
-- `dd` then `p` moves a line up or down in a YAML file.
-- Cut the line with `dd`, move the cursor, and paste it back with `p`.
 
 **More examples:**
 
@@ -2076,11 +1191,11 @@ After:
 
 ---
 
-## 17. Redirection and Pipe Operators
+## 14. Redirection and Pipe Operators
 
 - These are very important for DevOps engineers.
 
-### 17.1 `>` redirect output
+### 14.1 `>` redirect output
 
 ```bash
 echo "Hello DevOps" > test.txt
@@ -2096,7 +1211,7 @@ Hello DevOps
 - It writes output into `test.txt`.
 - If the file exists, the old content is replaced.
 
-### 17.2 `>>` append output
+### 14.2 `>>` append output
 
 ```bash
 echo "New line" >> test.txt
@@ -2112,7 +1227,7 @@ New line
 
 - It adds output at the end of the file.
 
-### 17.3 `<` input redirection
+### 14.3 `<` input redirection
 
 ```bash
 sort < names.txt
@@ -2128,7 +1243,7 @@ Suresh
 
 - It takes input from `names.txt`.
 
-### 17.4 `|` pipe
+### 14.4 `|` pipe
 
 ```bash
 ps aux | grep java
@@ -2163,9 +1278,9 @@ df -h | grep /dev/
 
 ---
 
-## 18. Environment Variables
+## 15. Environment Variables
 
-### 18.1 `printenv`
+### 15.1 `printenv`
 
 ```bash
 printenv
@@ -2183,7 +1298,7 @@ PATH=/home/ec2-user/.local/bin:/home/ec2-user/bin:/usr/local/bin:/usr/bin:/usr/l
 
 - It shows the environment variables.
 
-### 18.2 `echo $PATH`
+### 15.2 `echo $PATH`
 
 ```bash
 echo $PATH
@@ -2197,7 +1312,7 @@ echo $PATH
 
 - It shows the paths where Linux looks for commands.
 
-### 18.3 `export`
+### 15.3 `export`
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto
@@ -2213,7 +1328,7 @@ echo $JAVA_HOME
 - It creates or exports an environment variable.
 - The Java path depends on how Java is installed on your server.
 
-### 18.4 `which`
+### 15.4 `which`
 
 ```bash
 which java
@@ -2227,7 +1342,7 @@ which java
 
 - It shows the location of a command.
 
-### 18.5 `whereis`
+### 15.5 `whereis`
 
 ```bash
 whereis java
@@ -2244,7 +1359,7 @@ java: /usr/bin/java /usr/share/java
 
 ---
 
-## 19. Cron Job Commands
+## 16. Cron Job Commands
 
 - Cron schedules tasks automatically.
 
@@ -2284,7 +1399,7 @@ crontab -l
 
 ---
 
-## 20. Important DevOps Troubleshooting Commands
+## 17. Important DevOps Troubleshooting Commands
 
 ### Problem: application is not running
 
@@ -2398,7 +1513,7 @@ sudo systemctl restart jenkins
 
 ---
 
-## 21. Real-world DevOps Scenario
+## 18. Real-world DevOps Scenario
 
 **Scenario:** a Java application on an AWS EC2 Linux server is not accessible.
 
@@ -2443,100 +1558,100 @@ HTTP/1.1 200
 
 ---
 
-## 22. Most Important Commands to Remember
+## 19. Most Important Commands to Remember
 
 - These are the commands a DevOps engineer uses most in daily server administration and troubleshooting.
 
 | Command | Purpose | Practical DevOps task |
 |---|---|---|
-| `pwd` | Current directory | Check where you are before you run scripts |
-| `ls -l` | List detailed files | See permissions, owner, and size |
-| `ls -a` | Show hidden files | See files that start with a dot |
-| `ls -ltr` | List files, older first | Find recently modified files |
-| `cd` | Change directory | Move to the Jenkins workspace or Tomcat directory |
-| `mkdir` | Create directory | Create a directory for deployment scripts |
-| `touch` | Create file | Create an empty script or test file |
-| `cat` | Display file | Check configuration files and scripts |
 | `less` | View large file | Read large Jenkins or application logs |
+| `head` | Show first lines | Check the start of a log or config file |
+| `tail -f` | Monitor logs | Monitor logs live |
 | `cp` | Copy file | Copy a WAR file into the Tomcat `webapps` directory |
 | `mv` | Move / rename file | Move or rename a file or artifact |
-| `rm` | Remove file | Remove temporary files from a build workspace |
 | `find` | Search files | Locate WAR, JAR, and log files |
 | `grep` | Search text | Find errors in application logs |
-| `chmod` | Change permissions | Give scripts execute permission |
+| `chmod` | Change permissions | Give scripts execute permission (`chmod 755`) |
 | `chown` | Change ownership | Fix file ownership |
-| `whoami` | Current username | Check which user you are |
-| `id` | User and group information | Check the groups of a user |
+| `who` | Show logged-in users | See who is logged in to the server |
 | `ps aux` | List processes | Find running applications |
-| `top` | Monitor processes | Monitor CPU and processes |
-| `free -h` | Check memory | Check RAM |
-| `df -h` | Check disk space | Check whether the disk is full |
-| `du -sh` | Check directory size | Find directory size |
-| `hostname -I` | Check IP address | Find the server IP address |
+| `lsof -i :8080` | Find the process on a port | Check which process uses port 8080 |
 | `ping` | Test connectivity | Check whether the server can reach another host |
 | `curl` | Test URL / API | Check whether a web application is responding |
 | `curl -I` | Show HTTP response headers | Test application HTTP response |
 | `ss -tulnp` | Check listening sockets | Check listening ports |
-| `systemctl` | Manage services | Start, stop, and restart services |
-| `tail -f` | Monitor logs | Monitor logs live |
+| `traceroute` | Show the network route | Find where a connection stops |
+| `nslookup` | Check DNS | Check that a name resolves |
+| `kill`, `kill -9` | End a process | Stop a stuck application |
+| `pkill` | End processes by name | Stop processes that match a name |
+| `&` | Run in background | Run a backup script in the background |
+| `systemctl restart` | Restart a service | Restart Jenkins after a change |
+| `ls /var/log` | Check the log directory | Check system and authentication logs |
+| `yum`, `apt` | Install packages | Update, install, remove, and search packages |
+| `tar -czvf / -xzvf` | Compress and extract archives | Create and restore backups |
+| `gzip / gunzip` | Compress and extract one file | Compress old log files |
+| `zip / unzip` | Create and extract ZIP files | Share a folder as one file |
+| `echo / tee` | Show text / save and show text | Write deployment messages to a log |
+| `cut / sort / wc` | Pick fields / sort / count | Process text and logs |
+| `sed` | Search and replace text | Change `dev` to `prod` in a config |
+| vim `/pattern`, `n`, `:set nu` | Search and number lines | Find an error line in a file |
+| `>`, `>>`, `<`, `\|` | Redirect and pipe | Save output or send it to another command |
+| `printenv / export` | Show / set variables | Set `JAVA_HOME` |
+| `which / whereis` | Find a command | Check Java and Maven paths |
 | `crontab -e` | Edit cron jobs | Schedule backups and health checks |
-| `vim` | Edit files | Edit config files and scripts over SSH |
-| `tar` | Archive files | Create and extract backups |
 | `java -version` | Check Java version | Check the Java version before you configure Jenkins |
 | `mvn -version` | Check Maven version | Check the Maven version before a build |
 
 ---
 
-## 23. Easy memory trick
+## 20. Easy memory trick
 
 | Group | Commands |
 |---|---|
-| File management | `ls`, `cd`, `pwd`, `mkdir`, `touch`, `cp`, `mv`, `rm` |
+| File viewing | `less`, `head`, `tail` |
+| Copy and move | `cp`, `mv` |
 | File searching | `find`, `grep` |
 | Permissions | `chmod`, `chown` |
-| User management | `whoami`, `id`, `useradd`, `passwd`, `usermod`, `sudo` |
-| System monitoring | `top`, `ps`, `free`, `df`, `du`, `uptime` |
-| Networking | `hostname -I`, `ping`, `curl`, `wget`, `ss`, `nslookup` |
+| Processes | `ps`, `lsof`, `kill`, `pkill`, `&` |
+| Networking | `ping`, `curl`, `ss`, `traceroute`, `nslookup` |
 | Service management | `systemctl` |
-| Log management | `cat`, `less`, `head`, `tail`, `grep` |
-| Editing files | `vim` |
-| Automation | `crontab` |
+| Log management | `/var/log`, `less`, `head`, `tail`, `grep` |
+| Packages | `yum`, `apt` |
 | Archiving | `tar`, `gzip`, `zip`, `unzip` |
+| Text tools | `echo`, `tee`, `cut`, `sort`, `wc`, `sed` |
+| Automation | `crontab` |
 
 - **`find` looks for the file. `grep` looks inside the file.** Find the box, then grep reads the paper inside.
 - **`cp` = copy, `mv` = cut and paste or rename.** After `mv`, the old place is empty.
 - **`>` = replace. `>>` = add at the end.** Two arrows go to the end of the file.
-- **vim: `i` = type, `Esc` = stop typing, `:wq!` = save and leave.** Commands like `dd` and `yy` work only after `Esc`.
-- **`yy` = copy, `dd` = cut, `p` = paste.** The double letter means "the whole line".
 - **`chmod` = who may do what. `chown` = who owns it.** "Mod" is mode, "own" is owner.
 - **Permission numbers: r = 4, w = 2, x = 1.** Add them: 7 = 4+2+1, 6 = 4+2, 5 = 4+1, 4 = 4.
 - **Read `755` as three digits: owner, group, others.** The first digit is the owner.
-- **`df` = disk free (whole disk). `du` = disk usage (one folder).**
+- **vim: `/` searches forward, `n` goes to the next match.** Press `Esc` first.
 - **`kill` asks the process to stop. `kill -9` forces it.** Ask first, force last.
 - **`ss -tulnp` = "TCP, UDP, Listening, Numbers, Process".**
 - **Troubleshooting order:** process, service, port, logs, restart, verify.
 
 ---
 
-## 24. Quick Recap Table
+## 21. Quick Recap Table
 
 | Area | Key commands | Example |
 |---|---|---|
-| Navigation | `pwd`, `ls`, `cd`, `clear`, `history` | `cd /var/lib/jenkins/workspace/` |
-| Files | `mkdir`, `touch`, `cat`, `less`, `head`, `tail`, `cp`, `mv`, `rm` | `tail -f application.log` |
+| File viewing | `less`, `head`, `tail` | `tail -f application.log` |
+| Copy and move | `cp`, `mv` | `cp myapp.war /opt/apache-tomcat-9.0.124/webapps/` |
 | Search | `find`, `grep` | `grep -i "error" application.log` |
 | Permissions | `chmod`, `chown` | `chmod 755 deploy.sh` |
-| Users | `whoami`, `id`, `who`, `useradd`, `passwd`, `usermod`, `userdel`, `su`, `sudo` | `sudo usermod -aG docker ec2-user` |
-| System info | `uname`, `hostname`, `date`, `uptime`, `lscpu`, `free`, `top`, `ps`, `lsof` | `free -h` |
-| Disk | `df`, `du`, `lsblk` | `df -h` |
-| Network | `ping`, `curl`, `wget`, `ss`, `traceroute`, `nslookup`, `hostname -I` | `sudo ss -lntp \| grep 8080` |
-| Processes | `kill`, `kill -9`, `pkill`, `&` | `./backup.sh &` |
+| Logged-in users | `who` | `who` |
+| Processes and ports | `ps`, `lsof` | `ps aux \| grep java` |
+| Network | `ping`, `curl`, `ss`, `traceroute`, `nslookup` | `sudo ss -lntp \| grep 8080` |
+| Process control | `kill`, `kill -9`, `pkill`, `&` | `./backup.sh &` |
 | Services | `systemctl` | `sudo systemctl restart jenkins` |
 | Logs | `/var/log` | `ls -lh /var/log/` |
 | Packages | `yum`, `apt` | `sudo yum install git -y` |
 | Archives | `tar`, `gzip`, `gunzip`, `zip`, `unzip` | `tar -czvf backup.tar.gz project/` |
 | Text tools | `echo`, `tee`, `cut`, `sort`, `wc`, `sed` | `wc -l application.log` |
+| vim | `dw`, `:set nu`, `/pattern`, `n` | `/ERROR` |
 | Redirection | `>`, `>>`, `<`, `\|` | `ps aux \| grep java` |
 | Variables | `printenv`, `echo $PATH`, `export`, `which`, `whereis` | `which java` |
-| Editor | `vim` | `vim b18file` |
 | Cron | `crontab -e`, `crontab -l` | `0 2 * * * /home/ec2-user/backup.sh` |
