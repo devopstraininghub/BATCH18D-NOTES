@@ -166,6 +166,36 @@ HTTP RESPONSE
 
 ---
 
+#!/bin/bash
+
+sudo yum install java-21-amazon-corretto -y
+cd /opt
+sudo wget https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.124/bin/apache-tomcat-9.0.124.tar.gz
+sudo tar -xvf /opt/apache-tomcat-9.0.124.tar.gz
+
+cd /opt/apache-tomcat-9.0.124/webapps/manager/META-INF
+sudo sed -i '/<Context/,/<\/Context>/c\<Context antiResourceLocking="false" privileged="true" >\n</Context>' context.xml
+
+
+cd /opt/apache-tomcat-9.0.124/conf
+sudo mv tomcat-users.xml tomcat-users_7dec2026.xml.bkp
+sudo tee tomcat-users.xml > /dev/null <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<tomcat-users>
+  <role rolename="manager-gui"/>
+  <role rolename="manager-script"/>
+  <role rolename="manager-status"/>
+  <user username="tomcat" password="tomcat" roles="manager-gui, manager-script, manager-status"/>
+</tomcat-users>
+EOF
+
+
+cd /opt/apache-tomcat-9.0.124/conf/
+sudo sed -i 's/Connector port="8080"/Connector port="8090"/g' server.xml
+
+sudo /opt/apache-tomcat-9.0.124/bin/startup.sh
+
+
 ## 7. Install Tomcat 9 on Amazon Linux
 
 - Jenkins already uses port 8080 on this server.
