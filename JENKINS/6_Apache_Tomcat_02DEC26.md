@@ -166,6 +166,15 @@ HTTP RESPONSE
 
 ---
 
+## 7. Automated Tomcat Setup (Shell Script)
+
+- This script does the complete Tomcat 9 setup in one run.
+- Real-world use: set up a new Tomcat server the same way every time, without typing each command.
+- This script runs Tomcat on port **8090**.
+
+### 7.1 The script
+
+```bash
 #!/bin/bash
 
 sudo yum install java-21-amazon-corretto -y
@@ -175,7 +184,6 @@ sudo tar -xvf /opt/apache-tomcat-9.0.124.tar.gz
 
 cd /opt/apache-tomcat-9.0.124/webapps/manager/META-INF
 sudo sed -i '/<Context/,/<\/Context>/c\<Context antiResourceLocking="false" privileged="true" >\n</Context>' context.xml
-
 
 cd /opt/apache-tomcat-9.0.124/conf
 sudo mv tomcat-users.xml tomcat-users_7dec2026.xml.bkp
@@ -189,14 +197,70 @@ sudo tee tomcat-users.xml > /dev/null <<'EOF'
 </tomcat-users>
 EOF
 
-
 cd /opt/apache-tomcat-9.0.124/conf/
 sudo sed -i 's/Connector port="8080"/Connector port="8090"/g' server.xml
 
 sudo /opt/apache-tomcat-9.0.124/bin/startup.sh
+```
 
+### 7.2 Run the script
 
-## 7. Install Tomcat 9 on Amazon Linux
+- Save the script in a file, for example `tomcat.sh`.
+- Give it execute permission.
+- Run it.
+
+```bash
+vim tomcat.sh
+chmod 755 tomcat.sh
+./tomcat.sh
+```
+
+**Sample output (shortened):**
+
+```text
+Complete!
+...
+Saving to: ‘apache-tomcat-9.0.124.tar.gz’
+apache-tomcat-9.0.124/conf/
+apache-tomcat-9.0.124/conf/server.xml
+...
+Using CATALINA_BASE:   /opt/apache-tomcat-9.0.124
+Using CATALINA_HOME:   /opt/apache-tomcat-9.0.124
+Tomcat started.
+```
+
+- Package versions, download speed, and the file list depend on your server and the day you run it.
+
+### 7.3 What the script does
+
+| Step | Part of the script | Purpose |
+|---|---|---|
+| 1 | `#!/bin/bash` | Runs the file with the bash shell |
+| 2 | `yum install java-21-amazon-corretto -y` | Installs Java |
+| 3 | `wget` | Downloads Tomcat into `/opt` |
+| 4 | `tar -xvf` | Extracts Tomcat |
+| 5 | `sed` on `context.xml` | Allows remote access to the Manager app |
+| 6 | `mv tomcat-users.xml` | Keeps a backup of the original users file |
+| 7 | `tee tomcat-users.xml` | Creates the new users file |
+| 8 | `sed` on `server.xml` | Changes the port from 8080 to 8090 |
+| 9 | `startup.sh` | Starts Tomcat |
+
+### 7.4 Open Tomcat
+
+- Open port 8090 in the EC2 security group.
+- Open the URL in a browser.
+
+```text
+http://<SERVER_PUBLIC_IP>:8090
+http://<SERVER_PUBLIC_IP>:8090/manager/html
+```
+
+- Run the script once on a fresh server.
+- A second run would overwrite the backup of the original users file.
+
+---
+
+## 8. Install Tomcat 9 on Amazon Linux (Step by Step)
 
 - Jenkins already uses port 8080 on this server.
 - So we change the Tomcat port to 8081.
@@ -376,7 +440,7 @@ Content-Type: text/html;charset=UTF-8
 
 ---
 
-## 8. Install Steps at a Glance
+## 9. Install Steps at a Glance
 
 | Step | Command | Purpose |
 |---|---|---|
@@ -390,16 +454,17 @@ Content-Type: text/html;charset=UTF-8
 
 ---
 
-## 9. Easy memory trick
+## 10. Easy memory trick
 
 - **WAR = the lunch box.** Pack all the application files into one box, then hand the box to Tomcat.
 - **Tomcat = the restaurant that serves Java apps.** The Connector is the front door, and the Servlet container is the kitchen.
 - **Two servers, two ports.** Jenkins has 8080, so Tomcat moves to 8081.
+- **Script = recipe written once.** Run the file and every step happens in the same order.
 - **Folder names tell the job:** `bin` starts it, `conf` configures it, `logs` records it, `webapps` holds the apps.
 
 ---
 
-## 10. Quick Recap Table
+## 11. Quick Recap Table
 
 | Item | Key point | Example |
 |---|---|---|
@@ -413,3 +478,4 @@ Content-Type: text/html;charset=UTF-8
 | `bin/startup.sh` | Start Tomcat | `sudo .../bin/startup.sh` |
 | `bin/shutdown.sh` | Stop Tomcat | `sudo .../bin/shutdown.sh` |
 | Port change | Jenkins uses 8080, Tomcat uses 8081 | `sed -i 's/Connector port="8080"/Connector port="8081"/g' server.xml` |
+| Automation script | Full Tomcat setup in one run, on port 8090 | `./tomcat.sh` |
