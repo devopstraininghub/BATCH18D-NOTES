@@ -395,6 +395,7 @@ Manage Jenkins -> Plugins
 | 7 | JUnit Plugin |
 | 8 | Email Extension Plugin |
 | 9 | Kubernetes Plugin |
+| 10 | Blue Ocean |
 
 ### Requirement and solution
 

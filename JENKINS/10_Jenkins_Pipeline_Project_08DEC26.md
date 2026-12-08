@@ -211,7 +211,42 @@ git push
 
 ---
 
-## 9. Easy memory trick
+## 9. See the Stages: Blue Ocean
+
+- **Blue Ocean** is a plugin that gives Jenkins a modern, visual screen for pipelines.
+- It shows the pipeline as connected stages.
+- It marks each stage as passed or failed.
+- It shows the log of a stage when you click on it.
+
+1. Open **Manage Jenkins**.
+2. Click **Plugins**.
+3. Select **Available plugins**.
+4. Search for `Blue Ocean`.
+5. Install it.
+6. Click **Open Blue Ocean** in the left menu.
+7. Open your pipeline and select a run.
+
+```text
+http://<JENKINS_SERVER_IP>:8080/blue
+```
+
+**Sample view:**
+
+```text
+(Start) --- git checkout --- Build Artifact --- deploy --- (End)
+                 ✔                 ✔              ✔
+```
+
+- Replace `<JENKINS_SERVER_IP>` with the address of your Jenkins server.
+
+| Plugin | What you get |
+|---|---|
+| Pipeline: Stage View | Stage boxes and times on the job page |
+| Blue Ocean | A separate visual screen with a stage graph and stage logs |
+
+---
+
+## 10. Easy memory trick
 
 - **Pipeline = a factory line.** The code moves from one station (stage) to the next.
 - **`pipeline` > `stages` > `stage` > `steps`:** big box to small box.
@@ -220,7 +255,7 @@ git push
 
 ---
 
-## 10. Quick Recap Table
+## 11. Quick Recap Table
 
 | Item | Key point |
 |---|---|
@@ -231,4 +266,4 @@ git push
 | Deploy | Deploy to Container plugin, Tomcat 9 |
 | Context path | `b18app` |
 | File | `Jenkinsfile` in the repository root |
-| View | Pipeline: Stage View plugin |
+| View | Pipeline: Stage View plugin, Blue Ocean |
