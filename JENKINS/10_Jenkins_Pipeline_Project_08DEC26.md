@@ -1,6 +1,6 @@
 # Jenkins Pipeline Project
 
-**Topic:** Writing the first pipeline script to check out, build, and deploy a Java web application
+**Topic:** Pipeline basics, the Jenkinsfile, and the first pipeline script to check out, build, and deploy a Java web application
 
 Friends, in the last few classes we built the CI/CD mini project with a Freestyle job. There we filled in every setting by clicking in the UI. Today we do the same work with a Jenkins pipeline, where the whole process is written as code.
 
@@ -8,33 +8,205 @@ Friends, in the last few classes we built the CI/CD mini project with a Freestyl
 
 ## 1. What Is a Pipeline in Jenkins?
 
-- A pipeline is your build, test, and deployment process written as code.
+- A pipeline is your CI/CD process written as code.
+- It automates build, test, and deploy.
 - A pipeline script uses a Groovy-based DSL (Domain Specific Language).
 - It automates software delivery from source code management to deployment.
+- The code is written in a file called `Jenkinsfile`.
+- Freestyle uses manual steps in the UI. Pipeline uses code.
 
 ---
 
-## 2. Benefits of a Pipeline Script
+## 2. Why Is a Pipeline Required?
+
+**Problems with Freestyle jobs:**
+
+| # | Problem |
+|---|---|
+| 1 | Manual configuration |
+| 2 | Hard to track changes |
+| 3 | Not reusable |
+| 4 | Difficult for complex workflows |
+| 5 | Based on the UI |
+
+**What a pipeline solves:**
 
 | # | Benefit |
 |---|---|
-| 1 | The process is saved as code |
-| 2 | It can be stored in Git with the project |
-| 3 | Every change to the process has a history |
-| 4 | The team can review changes |
-| 5 | The work is split into clear stages |
-| 6 | You can see which stage failed |
-| 7 | The same script can be reused for other projects |
+| 1 | Code-based configuration (Pipeline as Code) |
+| 2 | Version control with Git |
+| 3 | Easy automation |
+| 4 | Supports complex workflows |
+| 5 | Reusable |
+| 6 | Supports parallel execution |
+| 7 | Better visibility |
+| 8 | Supports CI/CD fully |
+| 9 | Every change to the process has a history |
+| 10 | The team can review changes |
+| 11 | You can see which stage failed |
 
 | Point | Freestyle job | Pipeline |
 |---|---|---|
 | Setup | Clicks in the UI | Code |
 | Stored in Git | No | Yes, as a `Jenkinsfile` |
 | Stages | No built-in stages | Clear stages |
+| Reuse | Hard | Easy |
 
 ---
 
-## 3. Parts of a Pipeline Script
+## 3. What Is a Jenkinsfile?
+
+- A `Jenkinsfile` is a file that contains the pipeline code.
+- It is stored in the project repository (GitHub).
+
+**Example:**
+
+```groovy
+pipeline {
+    agent any
+
+    stages {
+        stage('Build') {
+            steps {
+                echo "Build started"
+            }
+        }
+    }
+}
+```
+
+**Sample output:**
+
+```text
+[Pipeline] stage
+[Pipeline] { (Build)
+Build started
+Finished: SUCCESS
+```
+
+- Output lines can differ slightly between Jenkins versions.
+
+---
+
+## 4. Typical Pipeline Stages
+
+| # | Stage | Purpose |
+|---|---|---|
+| 1 | Checkout | Get the code from Git |
+| 2 | Build | Compile the code |
+| 3 | Test | Run the tests |
+| 4 | Package | Create the WAR or JAR |
+| 5 | Deploy | Send the package to the server |
+
+---
+
+## 5. Types of Pipelines
+
+| Type | Style |
+|---|---|
+| Declarative | Simple and structured |
+| Scripted | Full programming control |
+
+### 5.1 Declarative Pipeline
+
+- It has a simple and structured syntax.
+- It uses predefined blocks: `pipeline { }`, `stages { }`, `steps { }`.
+
+```groovy
+pipeline {
+    agent any
+
+    stages {
+        stage('Build') {
+            steps {
+                echo "Building app"
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo "Testing app"
+            }
+        }
+    }
+}
+```
+
+**Sample output:**
+
+```text
+[Pipeline] { (Build)
+Building app
+[Pipeline] { (Test)
+Testing app
+Finished: SUCCESS
+```
+
+### 5.2 Scripted Pipeline
+
+- It starts with a `node` block.
+- You write each `stage` inside it.
+
+```groovy
+node {
+    stage('Build') {
+        echo "Building app"
+    }
+
+    stage('Test') {
+        echo "Testing app"
+    }
+}
+```
+
+**Sample output:**
+
+```text
+[Pipeline] { (Build)
+Building app
+[Pipeline] { (Test)
+Testing app
+Finished: SUCCESS
+```
+
+**Features of scripted pipeline:**
+
+- Full programming control
+- Complex logic is possible
+- Harder to understand
+
+| Point | Declarative | Scripted |
+|---|---|---|
+| Starts with | `pipeline { }` | `node { }` |
+| Syntax | Structured, predefined blocks | Free-form Groovy |
+| Ease | Easier to read | Harder to understand |
+| Control | Limited to the blocks | Full |
+
+---
+
+## 6. Real DevOps Use Case
+
+```text
+Developer pushes code to GitHub
+            |
+            v
+Jenkins triggers the pipeline
+            |
+            v
+Build using Maven
+            |
+            v
+Run tests
+            |
+            v
+Build Docker image
+```
+
+- In class we practiced the checkout, Maven build, and Tomcat deploy stages (next sections).
+
+---
+
+## 7. Parts of a Pipeline Script
 
 | Keyword | Meaning |
 |---|---|
@@ -50,7 +222,7 @@ Friends, in the last few classes we built the CI/CD mini project with a Freestyl
 
 ---
 
-## 4. Prerequisites
+## 8. Prerequisites
 
 | # | Requirement |
 |---|---|
@@ -62,7 +234,7 @@ Friends, in the last few classes we built the CI/CD mini project with a Freestyl
 
 ---
 
-## 5. First Pipeline Script
+## 9. First Pipeline Script (mindcircuit18d Project)
 
 ```groovy
 pipeline {
@@ -118,7 +290,7 @@ pipeline {
 
 ---
 
-## 6. Create and Run the Pipeline Job
+## 10. Create and Run the Pipeline Job
 
 1. Open the Jenkins Dashboard.
 2. Click **New Item**.
@@ -157,11 +329,12 @@ http://<TOMCAT_SERVER_IP>:8090/b18app
 
 ---
 
-## 7. Keep the Script as a `Jenkinsfile`
+## 11. Keep the Script as a `Jenkinsfile`
 
 - Save the script in a file named `Jenkinsfile`.
 - Keep it in the root of the project repository.
 - Configure the pipeline job to read it from Git.
+- This automates the build and deployment.
 
 | Field | Value |
 |---|---|
@@ -190,7 +363,7 @@ git push
 
 ---
 
-## 8. See the Stages: Pipeline Stage View
+## 12. See the Stages: Pipeline Stage View
 
 - The **Pipeline: Stage View** plugin shows each stage as a box.
 - It shows which stage passed or failed.
@@ -211,7 +384,7 @@ git push
 
 ---
 
-## 9. See the Stages: Blue Ocean
+## 13. See the Stages: Blue Ocean
 
 - **Blue Ocean** is a plugin that gives Jenkins a modern, visual screen for pipelines.
 - It shows the pipeline as connected stages.
@@ -246,24 +419,28 @@ http://<JENKINS_SERVER_IP>:8080/blue
 
 ---
 
-## 10. Easy memory trick
+## 14. Easy memory trick
 
 - **Pipeline = a factory line.** The code moves from one station (stage) to the next.
 - **`pipeline` > `stages` > `stage` > `steps`:** big box to small box.
 - **Checkout, Build, Deploy:** get it, make it, ship it.
 - **`Jenkinsfile` = the recipe kept inside the project.**
+- **Declarative = a form with fixed boxes. Scripted = a blank page.**
 
 ---
 
-## 11. Quick Recap Table
+## 15. Quick Recap Table
 
 | Item | Key point |
 |---|---|
 | Pipeline | CI/CD process as code |
 | Language | Groovy-based DSL |
-| Stages | git checkout, Build Artifact, deploy |
+| Why needed | Freestyle is manual, hard to track, and not reusable |
+| Jenkinsfile | The file with pipeline code, kept in the repository |
+| Typical stages | Checkout, Build, Test, Package, Deploy |
+| Types | Declarative (`pipeline { }`) and Scripted (`node { }`) |
+| Practiced stages | git checkout, Build Artifact, deploy |
 | Build command | `mvn clean install` |
 | Deploy | Deploy to Container plugin, Tomcat 9 |
 | Context path | `b18app` |
-| File | `Jenkinsfile` in the repository root |
 | View | Pipeline: Stage View plugin, Blue Ocean |
