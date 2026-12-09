@@ -219,13 +219,13 @@ JDK
 **Example:**
 
 ```text
-C:\Program Files\Java\jdk-21
+C:\Program Files\Java\jdk1.8.0_513
 ```
 
 **Inside that directory:**
 
 ```text
-jdk-21
+jdk1.8.0_513
   |-- bin
   |    |-- java.exe
   |    |-- javac.exe
@@ -247,8 +247,8 @@ jdk-21
 
 | | Value |
 |---|---|
-| Correct | `JAVA_HOME=C:\Program Files\Java\jdk-21` |
-| Incorrect | `JAVA_HOME=C:\Program Files\Java\jdk-21\bin` |
+| Correct | `JAVA_HOME=C:\Program Files\Java\jdk1.8.0_513` |
+| Incorrect | `JAVA_HOME=C:\Program Files\Java\jdk1.8.0_513\bin` |
 
 ---
 
@@ -293,7 +293,7 @@ jdk-21
 3. Follow the installation wizard.
 4. Complete the installation.
 
-- Example install location: `C:\Program Files\Java\jdk-21`
+- Example install location: `C:\Program Files\Java\jdk1.8.0_513`
 - Your directory can differ with the installer and version.
 
 ### 10.3 Step 3: Configure JAVA_HOME
@@ -307,7 +307,7 @@ jdk-21
 | Field | Value |
 |---|---|
 | Variable name | `JAVA_HOME` |
-| Variable value | `C:\Program Files\Java\jdk-21` |
+| Variable value | `C:\Program Files\Java\jdk1.8.0_513` |
 
 6. Click **OK**.
 
@@ -334,11 +334,11 @@ where javac
 **Sample output:**
 
 ```text
-java version "21.0.x"
-javac 21.0.x
-C:\Program Files\Java\jdk-21
-C:\Program Files\Java\jdk-21\bin\java.exe
-C:\Program Files\Java\jdk-21\bin\javac.exe
+java version "1.8.0_513"
+javac 1.8.0_513
+C:\Program Files\Java\jdk1.8.0_513
+C:\Program Files\Java\jdk1.8.0_513\bin\java.exe
+C:\Program Files\Java\jdk1.8.0_513\bin\javac.exe
 ```
 
 - Versions and paths depend on your server.
@@ -441,7 +441,7 @@ Application available to users
 
 | # | Issue | Reason | Solution |
 |---|---|---|---|
-| 1 | `'java' is not recognized` | The Java `bin` directory is missing from `PATH`, or `PATH` is wrong | Set `JAVA_HOME=C:\Program Files\Java\jdk-21` and add `%JAVA_HOME%\bin` to `PATH` |
+| 1 | `'java' is not recognized` | The Java `bin` directory is missing from `PATH`, or `PATH` is wrong | Set `JAVA_HOME=C:\Program Files\Java\jdk1.8.0_513` and add `%JAVA_HOME%\bin` to `PATH` |
 | 2 | `JAVA_HOME` is not defined correctly | `JAVA_HOME` points to the wrong directory | Set `JAVA_HOME` to the JDK root directory |
 | 3 | Maven build fails with a Java version error | The project needs a different Java version from the one Maven uses | Run `java -version` and `mvn -version`, then configure the required JDK for Maven |
 | 4 | A Jenkins build works on one machine but fails on another | Different Java versions, Maven versions, environment variables, dependencies, or OS configuration | Keep tool versions and build environments consistent |

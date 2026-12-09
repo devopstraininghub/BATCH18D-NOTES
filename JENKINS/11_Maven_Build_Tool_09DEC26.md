@@ -123,16 +123,14 @@ Java version: 21.0.x, vendor: Amazon.com Inc.
 | `JAVA_HOME` | `C:\Program Files\Java\jdk1.8.0_513` |
 | `PATH` (add) | `C:\Program Files\Java\jdk1.8.0_513\bin` |
 
-- Your JDK folder name depends on the version you installed.
 
 ### 4.2 Maven variables
 
 | Variable | Value |
 |---|---|
-| `M2_HOME` | `C:\tools\apache-maven-3.10.2` |
-| `PATH` (add) | `C:\tools\apache-maven-3.10.2\bin` |
+| `M2_HOME` | `C:\Users\Madhukiran\Desktop\BATCH18-D\apache-maven-3.10.2-bin\apache-maven-3.10.2` |
+| `PATH` (add) | `C:\Users\Madhukiran\Desktop\BATCH18-D\apache-maven-3.10.2-bin\apache-maven-3.10.2\bin` |
 
-- Use the folder where you extracted the Maven zip.
 - Open a new Command Prompt after saving the variables.
 
 **Verify:**
@@ -147,7 +145,7 @@ mvn -version
 ```text
 java version "1.8.0_513"
 Apache Maven 3.10.2
-Maven home: C:\tools\apache-maven-3.10.2
+Maven home: C:\Users\Madhukiran\Desktop\BATCH18-D\apache-maven-3.10.2-bin\apache-maven-3.10.2
 ```
 
 - Versions and paths depend on your machine.
