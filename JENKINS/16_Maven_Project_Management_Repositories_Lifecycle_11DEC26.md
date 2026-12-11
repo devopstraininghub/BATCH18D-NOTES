@@ -194,6 +194,7 @@ Downloaded from central: .../junit-4.13.2.jar (384 kB at 1.2 MB/s)
 | 7 | `deploy` | Copies the package to a remote repo |
 
 - `clean` is a separate lifecycle. It deletes the `target/` folder.
+- Reference: [Maven lifecycle article on LinkedIn](https://lnkd.in/p/dCphejyu)
 
 ### 6.1 Common Commands
 
