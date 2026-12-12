@@ -391,12 +391,13 @@ mvn dependency:tree
 | 2 | `compile` | Compiles the source code |
 | 3 | `test` | Runs the unit tests |
 | 4 | `package` | Creates the JAR or WAR |
-| 5 | `verify` | Runs checks on the package |
-| 6 | `install` | Copies the package to the local repo |
-| 7 | `deploy` | Copies the package to a remote repo |
+| 5 | `integration-test` | Runs tests that check the parts working together |
+| 6 | `verify` | Runs checks on the package |
+| 7 | `install` | Copies the package to the local repo |
+| 8 | `deploy` | Copies the package to a remote repo |
 
 - `clean` is a separate lifecycle. It deletes the `target/` folder.
-- Reference: [Maven lifecycle article on LinkedIn](https://lnkd.in/p/dCphejyu)
+- Reference: [Maven lifecycle post on LinkedIn](https://lnkd.in/p/dCphejyu)
 
 ### 9.1 Common Commands
 
@@ -431,7 +432,7 @@ mvn clean package
 - **Maven = a tool that manages the whole project, not only the build.**
 - **Repos:** Local (your machine), Central (public), Remote (company).
 - **Local first, then central.**
-- **Lifecycle:** validate, compile, test, package, verify, install, deploy.
+- **Lifecycle:** validate, compile, test, package, integration-test, verify, install, deploy.
 - **`install` = to my machine. `deploy` = to the remote repo.**
 - **`pom.xml` = the project's ID card and shopping list.**
 - **Dependency error: read, check `pom.xml`, check the repo, update.**
@@ -455,5 +456,5 @@ mvn clean package
 | Central repo | `https://repo.maven.apache.org/maven2/` |
 | Remote repo | A company or private repository |
 | Dependencies | Libraries listed in `pom.xml` |
-| Lifecycle | validate, compile, test, package, verify, install, deploy |
+| Lifecycle | validate, compile, test, package, integration-test, verify, install, deploy |
 | Commands | `mvn clean install`, `mvn clean package`, `mvn clean deploy` |
