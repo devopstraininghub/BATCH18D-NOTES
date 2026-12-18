@@ -2,19 +2,19 @@
 
 **Topic:** The complete set of Jenkins and CI/CD interview questions we prepared in class, with answers, code, and sample outputs
 
-Friends, in the last class we learned the distributed architecture and how to restart Jenkins. Today we prepare for interviews. This file has all the questions in one place, grouped by topic in five parts. The "Q" numbers match the question list we followed in class.
+Friends, in the last class we learned the distributed architecture and how to restart Jenkins. Today we prepare for interviews. This file has all the questions in one place, grouped by topic in five parts. The questions are numbered from 1 to 65 in the order of this file.
 
 ---
 
 ## Part 1: Pipeline Basics and Syntax
 
-### Q2. What Are the Different Types of Pipelines in Jenkins?
+### Q1. What Are the Different Types of Pipelines in Jenkins?
 
 - There are two main types: Declarative Pipeline and Scripted Pipeline.
 
 ---
 
-### Q3. What Is the Difference Between Declarative and Scripted Pipeline?
+### Q2. What Is the Difference Between Declarative and Scripted Pipeline?
 
 - Declarative Pipeline is user-friendly and structured.
 - Scripted Pipeline gives more flexibility and control over the pipeline logic.
@@ -78,7 +78,7 @@ Finished: SUCCESS
 
 ---
 
-### Q22. What Is a Jenkinsfile?
+### Q3. What Is a Jenkinsfile?
 
 - A Jenkinsfile is a text file that holds the definition of a Jenkins pipeline.
 - It implements "pipeline as code".
@@ -87,14 +87,14 @@ Finished: SUCCESS
 
 ---
 
-### Q32. What Is Pipeline as Code?
+### Q4. What Is Pipeline as Code?
 
 - It is the practice of defining and managing Jenkins pipelines using code.
 - The code is typically kept in a Jenkinsfile.
 
 ---
 
-### Q33. What Is the Difference Between Freestyle and Pipeline Jobs?
+### Q5. What Is the Difference Between Freestyle and Pipeline Jobs?
 
 - Freestyle jobs are the traditional type. You define steps and post-build actions in the UI.
 - Pipeline jobs are defined in code (Jenkinsfile). They give more flexibility and control.
@@ -112,7 +112,7 @@ Finished: SUCCESS
 
 ---
 
-### Q23. What Is a Multibranch Pipeline?
+### Q6. What Is a Multibranch Pipeline?
 
 - A Multibranch Pipeline discovers and manages the branches of a repository automatically.
 - It creates a separate pipeline for each branch.
@@ -144,7 +144,7 @@ Finished: SUCCESS
 
 ---
 
-### Q24. What Is Blue Ocean in Jenkins?
+### Q7. What Is Blue Ocean in Jenkins?
 
 - Blue Ocean is a modern user interface for Jenkins.
 - It gives a more intuitive and visual way to view and manage pipelines.
@@ -153,7 +153,7 @@ Finished: SUCCESS
 
 ---
 
-### Q5. How Do You Force Jenkins to Run a Job on a Specific Node?
+### Q8. How Do You Force Jenkins to Run a Job on a Specific Node?
 
 - Use the `label` parameter in the `agent` directive.
 - Example: to run on a node labeled `linux`:
@@ -182,7 +182,7 @@ Finished: SUCCESS
 
 ---
 
-### Q6. How Do You Run Specific Stages in a Pipeline?
+### Q9. How Do You Run Specific Stages in a Pipeline?
 
 - Use the `when` directive to run a stage only on a condition.
 - Example: run `Test` only when the branch is `main`.
@@ -226,7 +226,7 @@ Stage "Test" skipped due to when conditional
 
 ---
 
-### Q44. How Do You Run Different Stages Based on Environment (dev, qa, prod)?
+### Q10. How Do You Run Different Stages Based on Environment (dev, qa, prod)?
 
 - Use a `choice` parameter together with the `when` directive.
 
@@ -277,7 +277,7 @@ Stage "Deploy to Prod" skipped due to when conditional
 
 ---
 
-### Q16. How Do You Pass Parameters to a Jenkins Job?
+### Q11. How Do You Pass Parameters to a Jenkins Job?
 
 **In a Freestyle job:**
 
@@ -322,7 +322,7 @@ Deploying to dev environment
 
 ---
 
-### Q13. How Do You Run Stages in Parallel in Jenkins?
+### Q12. How Do You Run Stages in Parallel in Jenkins?
 
 - Use the `parallel` directive.
 
@@ -372,7 +372,7 @@ Finished: SUCCESS
 
 ---
 
-### Q64. How Do You Deploy to Multiple Servers Using Jenkins?
+### Q13. How Do You Deploy to Multiple Servers Using Jenkins?
 
 - Use the `parallel` directive to run the deployment steps for each server at the same time.
 
@@ -418,7 +418,7 @@ Finished: SUCCESS
 
 ## Part 2: Pipeline Control and Reuse
 
-### Q20. How Do You Run a Stage Even If the Previous Stage Fails?
+### Q14. How Do You Run a Stage Even If the Previous Stage Fails?
 
 **Method 1: the `post` directive with `always`**
 
@@ -491,7 +491,7 @@ This will run regardless of the previous stages' outcomes.
 
 ---
 
-### Q45. How Do You Ensure Steps Run Even If the Build Fails?
+### Q15. How Do You Ensure Steps Run Even If the Build Fails?
 
 - Use the `post` directive with the `always` condition.
 
@@ -534,7 +534,7 @@ Finished: FAILURE
 
 ---
 
-### Q21. How Do You Create a Stage Dependency Inside a Pipeline?
+### Q16. How Do You Create a Stage Dependency Inside a Pipeline?
 
 - By default, stages run in order. If a stage fails, the next stages are skipped.
 - Use the `when` directive to set an extra condition for a stage.
@@ -573,7 +573,7 @@ Finished: SUCCESS
 
 ---
 
-### Q36. What Is `stash` and `unstash` in Jenkins?
+### Q17. What Is `stash` and `unstash` in Jenkins?
 
 - `stash` and `unstash` store and retrieve files between stages.
 - `stash` saves files or directories in one stage.
@@ -619,7 +619,7 @@ devops-24.2.0.war
 
 ---
 
-### Q37. What Is `archiveArtifacts` in Jenkins?
+### Q18. What Is `archiveArtifacts` in Jenkins?
 
 - `archiveArtifacts` is a build step that saves files made during the build.
 - It keeps compiled binaries, test reports, and other output after the build ends.
@@ -661,7 +661,7 @@ Finished: SUCCESS
 
 ---
 
-### Q38. What Is `retry` in a Jenkins Pipeline?
+### Q19. What Is `retry` in a Jenkins Pipeline?
 
 - `retry` runs a stage or block again when it fails.
 - It helps with temporary errors and flaky tests.
@@ -695,7 +695,7 @@ Finished: SUCCESS
 
 ---
 
-### Q39. What Is `timeout` in a Jenkins Pipeline?
+### Q20. What Is `timeout` in a Jenkins Pipeline?
 
 - `timeout` sets a time limit for a stage or a block.
 - If it takes longer, Jenkins aborts it and marks it as a failure.
@@ -727,7 +727,7 @@ Finished: ABORTED
 
 ---
 
-### Q62. Jenkins Pipeline Failed Due to Timeout. What Will You Do?
+### Q21. Jenkins Pipeline Failed Due to Timeout. What Will You Do?
 
 - Use `retry` and `timeout` together.
 - The block is retried when it fails because of a timeout.
@@ -754,7 +754,7 @@ pipeline {
 
 ---
 
-### Q49. How Do You Implement Approval Before Production Deployment?
+### Q22. How Do You Implement Approval Before Production Deployment?
 
 - Use the `input` step.
 - It pauses the pipeline and waits for a person to approve.
@@ -801,7 +801,7 @@ Proceed or Abort
 
 ---
 
-### Q55. How Do You Reuse Pipeline Code Across Multiple Projects?
+### Q23. How Do You Reuse Pipeline Code Across Multiple Projects?
 
 - Use shared libraries.
 - A shared library holds reusable code and functions.
@@ -849,7 +849,7 @@ Finished: SUCCESS
 
 ---
 
-### Q56. How Do You Handle Multiple Repositories in a Pipeline?
+### Q24. How Do You Handle Multiple Repositories in a Pipeline?
 
 - Use the `checkout` step for each repository.
 - Give each repository its own URL and credentials.
@@ -888,7 +888,7 @@ Finished: SUCCESS
 
 ---
 
-### Q46. How Do You Trigger a Job After Another Job Completes Successfully?
+### Q25. How Do You Trigger a Job After Another Job Completes Successfully?
 
 **Method 1: upstream and downstream trigger**
 
@@ -934,7 +934,7 @@ Finished: SUCCESS
 
 ## Part 3: Triggers, Scheduling, and Notifications
 
-### Q35. What Are the Different Types of Build Triggers in Jenkins?
+### Q26. What Are the Different Types of Build Triggers in Jenkins?
 
 | # | Trigger | How it works |
 |---|---|---|
@@ -947,7 +947,7 @@ Finished: SUCCESS
 
 ---
 
-### Q15. How Do You Trigger Jenkins Using a Webhook?
+### Q27. How Do You Trigger Jenkins Using a Webhook?
 
 **In GitHub:**
 
@@ -973,7 +973,7 @@ http://<JENKINS_SERVER_IP>:8080/github-webhook/
 
 ---
 
-### Q14. How Do You Trigger a Jenkins Job Remotely?
+### Q28. How Do You Trigger a Jenkins Job Remotely?
 
 - Use the remote trigger option of the job.
 - It starts the job with a URL and a token.
@@ -1010,7 +1010,7 @@ HTTP/1.1 201 Created
 
 ---
 
-### Q17. How Do You Schedule a Jenkins Job?
+### Q29. How Do You Schedule a Jenkins Job?
 
 - Use the **Build periodically** option in the job configuration.
 - You write the schedule in cron-like syntax.
@@ -1040,7 +1040,7 @@ Finished: SUCCESS
 
 ---
 
-### Q53. How Do You Run Jobs Only at Night?
+### Q30. How Do You Run Jobs Only at Night?
 
 - Use **Build periodically** with an hour in the night.
 - Example: every night at 2 AM.
@@ -1054,7 +1054,7 @@ H 2 * * *
 
 ---
 
-### Q18. What Is Poll SCM in Jenkins?
+### Q31. What Is Poll SCM in Jenkins?
 
 - Poll SCM (Source Code Management) checks the repository for changes on a schedule.
 - If it finds changes, Jenkins triggers a build.
@@ -1084,7 +1084,7 @@ Changes found
 
 ---
 
-### Q19. How Do You Create Dependencies Between Jenkins Jobs?
+### Q32. How Do You Create Dependencies Between Jenkins Jobs?
 
 - Use the **Build other projects** option in the job configuration.
 - It starts one job after another job completes successfully.
@@ -1107,7 +1107,7 @@ Triggering a new build of test-job #1
 
 ---
 
-### Q57. How Do You Stop Duplicate Builds Running at the Same Time?
+### Q33. How Do You Stop Duplicate Builds Running at the Same Time?
 
 **Method 1: the Throttle Concurrent Builds plugin**
 
@@ -1153,7 +1153,7 @@ Build #6 is waiting for build #5 to finish
 
 ---
 
-### Q58. How Do You Configure Notifications When a Build Fails?
+### Q35. How Do You Configure Notifications When a Build Fails?
 
 **In a Freestyle job:**
 
@@ -1202,7 +1202,7 @@ Finished: FAILURE
 
 ---
 
-### Q59. How Do You Handle Versioning in Jenkins Builds?
+### Q36. How Do You Handle Versioning in Jenkins Builds?
 
 - Use environment variables or parameters to hold the version number.
 - Example: set a `VERSION` variable.
@@ -1235,7 +1235,7 @@ Building version 1.0.12
 
 ---
 
-### Q25. What Is a Build Artifact?
+### Q37. What Is a Build Artifact?
 
 - A build artifact is any file that a build process produces and stores for later use.
 - Examples: compiled code, libraries, documentation, and WAR files.
@@ -1250,7 +1250,7 @@ target/devops-24.2.0.war
 
 ## Part 4: Architecture, Plugins, Security, and Administration
 
-### Q1. What CI/CD Tools Have You Worked On?
+### Q38. What CI/CD Tools Have You Worked On?
 
 **Sample answer:**
 
@@ -1260,7 +1260,7 @@ target/devops-24.2.0.war
 
 ---
 
-### Q4. What Is Jenkins Architecture?
+### Q39. What Is Jenkins Architecture?
 
 - Jenkins follows a master-agent (earlier called master-slave) architecture.
 - The master (controller) manages the Jenkins environment.
@@ -1283,7 +1283,7 @@ target/devops-24.2.0.war
 
 ---
 
-### Q26. What Is a Workspace in Jenkins?
+### Q40. What Is a Workspace in Jenkins?
 
 - A workspace is a directory on the Jenkins agent.
 - The source code is checked out there.
@@ -1297,7 +1297,7 @@ target/devops-24.2.0.war
 
 ---
 
-### Q27. What Is an Executor in Jenkins?
+### Q41. What Is an Executor in Jenkins?
 
 - An executor is a computing slot that runs builds.
 - Each agent can have one or more executors.
@@ -1313,7 +1313,7 @@ target/devops-24.2.0.war
 
 ---
 
-### Q63. How Do You Use Dynamic Agents in Jenkins?
+### Q42. How Do You Use Dynamic Agents in Jenkins?
 
 - Use the `agent` directive to run the pipeline on a dynamically created agent.
 - Cloud agents: AWS EC2, Google Cloud, Azure.
@@ -1347,7 +1347,7 @@ Java version: 21.0.x
 
 ---
 
-### Q30. How Do You Integrate Jenkins with Docker?
+### Q43. How Do You Integrate Jenkins with Docker?
 
 1. Install Docker on the Jenkins agent.
 2. Add the `jenkins` user to the `docker` group.
@@ -1380,7 +1380,7 @@ Successfully tagged myapp:5
 
 ---
 
-### Q31. How Do You Integrate Jenkins with Kubernetes?
+### Q44. How Do You Integrate Jenkins with Kubernetes?
 
 1. Install the Kubernetes plugin in Jenkins.
 2. Add the cluster as a cloud in **Manage Jenkins**, then **Clouds**.
@@ -1400,7 +1400,7 @@ Running on agent-abc12
 
 ---
 
-### Q7. What Plugins Have You Used in Jenkins?
+### Q45. What Plugins Have You Used in Jenkins?
 
 | # | Plugin | Used for |
 |---|---|---|
@@ -1428,7 +1428,7 @@ Running on agent-abc12
 
 ---
 
-### Q8. What Are Jenkins Dependencies?
+### Q46. What Are Jenkins Dependencies?
 
 - Jenkins dependencies are the components and plugins that Jenkins needs to work.
 - Java is the main one. Jenkins is built on Java, so it needs a compatible Java version.
@@ -1450,7 +1450,7 @@ openjdk version "21.0.x"
 
 ---
 
-### Q9. How Do You Achieve High Availability in Jenkins?
+### Q47. How Do You Achieve High Availability in Jenkins?
 
 - Set up a master-agent architecture, with more than one master and many agents.
 - Use tools such as Jenkins Operations Center (a CloudBees product).
@@ -1469,7 +1469,7 @@ openjdk version "21.0.x"
 
 ---
 
-### Q10. Which Folder Should Be Backed Up in Jenkins?
+### Q48. Which Folder Should Be Backed Up in Jenkins?
 
 - Back up the Jenkins home directory.
 - It holds the configuration, the plugins, the build history, and other important data.
@@ -1503,7 +1503,7 @@ sudo systemctl start jenkins
 
 ---
 
-### Q11. Can You Restore a Single Job in Jenkins?
+### Q49. Can You Restore a Single Job in Jenkins?
 
 - Yes.
 - Copy the job's folder from the backup into the `jobs` folder of the Jenkins home directory.
@@ -1527,7 +1527,7 @@ sudo chown -R jenkins:jenkins /var/lib/jenkins/jobs/MyJob
 
 ---
 
-### Q12. What Is Config Reload in Jenkins?
+### Q50. What Is Config Reload in Jenkins?
 
 - Config reload loads the Jenkins configuration again, without restarting the server.
 - Use it after you change configuration files on disk.
@@ -1548,7 +1548,7 @@ Please wait while Jenkins is re-loading its configuration
 
 ---
 
-### Q28. How Do You Secure Jenkins?
+### Q51. How Do You Secure Jenkins?
 
 | # | Practice |
 |---|---|
@@ -1562,7 +1562,7 @@ Please wait while Jenkins is re-loading its configuration
 
 ---
 
-### Q29. What Is Credentials Management in Jenkins?
+### Q52. What Is Credentials Management in Jenkins?
 
 - It is the secure storage and management of usernames, passwords, API keys, and tokens.
 - Jenkins jobs and plugins use these values.
@@ -1573,7 +1573,7 @@ Please wait while Jenkins is re-loading its configuration
 
 ---
 
-### Q50. How Do You Store Secrets Securely in Jenkins?
+### Q53. How Do You Store Secrets Securely in Jenkins?
 
 - Use the Jenkins Credentials plugin.
 - Create the credential in **Manage Jenkins**, then **Credentials**.
@@ -1605,7 +1605,7 @@ Logging in as tomcat
 
 ---
 
-### Q51. How Do You Manage Access for Multiple Users in Jenkins?
+### Q54. How Do You Manage Access for Multiple Users in Jenkins?
 
 1. **Enable authentication:** go to **Manage Jenkins**, then **Security**, and enable authentication.
 2. **Choose a method:** the Jenkins own user database, LDAP, or Active Directory.
@@ -1622,7 +1622,7 @@ Logging in as tomcat
 
 ## Part 5: Troubleshooting and Scenario Questions
 
-### Q40. What Challenges Have You Faced in Jenkins?
+### Q55. What Challenges Have You Faced in Jenkins?
 
 | # | Challenge |
 |---|---|
@@ -1639,7 +1639,7 @@ Logging in as tomcat
 
 ---
 
-### Q41. Your Jenkins Build Is Failing Randomly. How Do You Troubleshoot?
+### Q56. Your Jenkins Build Is Failing Randomly. How Do You Troubleshoot?
 
 1. Read the build logs for error messages or stack traces.
 2. Review the job or pipeline configuration for wrong steps or settings.
@@ -1671,7 +1671,7 @@ Filesystem      Size  Used Avail Use% Mounted on
 
 ---
 
-### Q42. Your Jenkins Job Is Very Slow. How Do You Improve Performance?
+### Q57. Your Jenkins Job Is Very Slow. How Do You Improve Performance?
 
 1. Remove unnecessary or repeated tasks from the build steps.
 2. Use parallel execution for tasks that do not depend on each other.
@@ -1682,7 +1682,7 @@ Filesystem      Size  Used Avail Use% Mounted on
 
 ---
 
-### Q43. Disk Space in the Jenkins Server Is Full. What Will You Do?
+### Q58. Disk Space in the Jenkins Server Is Full. What Will You Do?
 
 1. Find and remove files that are not needed, such as old build artifacts, logs, and temporary files.
 2. Configure Jenkins to clean up old builds and artifacts automatically.
@@ -1719,7 +1719,7 @@ Filesystem      Size  Used Avail Use% Mounted on
 
 ---
 
-### Q47. Jenkins Is Not Triggering Automatically on Code Commit. What Will You Check?
+### Q59. Jenkins Is Not Triggering Automatically on Code Commit. What Will You Check?
 
 1. Check that the job is set to trigger on commits (SCM polling or webhook).
 2. Check that the job has the correct repository and branch.
@@ -1744,7 +1744,7 @@ POST /github-webhook/    200 OK
 
 ---
 
-### Q48. How Do You Achieve Zero-Downtime Deployment Using Jenkins?
+### Q60. How Do You Achieve Zero-Downtime Deployment Using Jenkins?
 
 - Use a blue-green deployment strategy.
 - Keep two identical production environments: blue and green.
@@ -1771,7 +1771,7 @@ Users --> Load balancer --> Green (new version, live)
 
 ---
 
-### Q52. The Jenkins Master Crashed. How Do You Recover?
+### Q61. The Jenkins Master Crashed. How Do You Recover?
 
 1. Find the cause. Read the Jenkins logs for errors or stack traces.
 2. If a plugin caused it, disable or remove that plugin.
@@ -1793,11 +1793,11 @@ jenkins.service - Jenkins Continuous Integration Server
 ```
 
 - The Jenkins home directory is `/var/lib/jenkins` by default. It can be different on your installation.
-- Restore from the backup of this folder. See Q10 and Q11.
+- Restore from the backup of this folder. See Q48 and Q49.
 
 ---
 
-### Q54. A Build Works Locally but Fails in Jenkins. Why?
+### Q62. A Build Works Locally but Fails in Jenkins. Why?
 
 | # | Reason | Detail |
 |---|---|---|
@@ -1828,7 +1828,7 @@ jenkins
 
 ---
 
-### Q60. You Deployed the Wrong Version to Production. What Will You Do?
+### Q63. You Deployed the Wrong Version to Production. What Will You Do?
 
 1. **Identify the issue.** Find which version is deployed, and which should be.
 2. **Roll back.** Deploy the previous working version, using your deployment tool or by reverting the changes.
@@ -1862,7 +1862,7 @@ Deploying version 1.0.11
 
 ---
 
-### Q61. How Do You Run Tests Faster in Jenkins?
+### Q64. How Do You Run Tests Faster in Jenkins?
 
 1. **Parallelize tests.** Run them at the same time across agents or executors.
 2. **Use test sharding.** Divide the test suite into smaller parts. Run the parts in parallel across agents.
@@ -1915,67 +1915,67 @@ sudo systemctl restart jenkins
 | Q | Topic | One-line answer |
 |---|---|---|
 | 1 | CI/CD tools | Jenkins and GitHub Actions (your own experience) |
-| 2 | Pipeline types | Declarative and Scripted |
-| 3 | Declarative vs Scripted | Structured against flexible |
-| 4 | Architecture | Master schedules, agents execute |
-| 5 | Run on a node | `agent { label 'linux' }` |
-| 6 | Run specific stages | `when` directive |
-| 7 | Plugins | Git, Pipeline, Credentials, Blue Ocean, and more |
-| 8 | Dependencies | Java and plugins |
-| 9 | High availability | Load balancer, shared storage, agents, backups |
-| 10 | Backup folder | `/var/lib/jenkins` |
-| 11 | Restore one job | Copy the job folder, then reload |
-| 12 | Config reload | Reload Configuration from Disk |
-| 13 | Parallel stages | `parallel` directive |
-| 14 | Remote trigger | Authentication token and a `curl` call |
-| 15 | Webhook trigger | `/github-webhook/` and GitHub hook trigger option |
-| 16 | Parameters | `parameters` directive, `params.NAME` |
-| 17 | Schedule a job | Build periodically, `H 0 * * *` |
-| 18 | Poll SCM | Check the repository on a schedule |
-| 19 | Job dependencies | Build other projects |
-| 20 | Run a stage after a failure | `post { always }` or `try` and `catch` |
-| 21 | Stage dependency | Order of stages, plus `when` |
-| 22 | Jenkinsfile | Text file with the pipeline definition |
-| 23 | Multibranch Pipeline | One pipeline for each branch, found automatically |
-| 24 | Blue Ocean | Visual interface for pipelines |
-| 25 | Build artifact | A file produced and stored by a build |
-| 26 | Workspace | Directory on the agent where the build runs |
-| 27 | Executor | A slot that runs one build at a time |
-| 28 | Secure Jenkins | Authentication, RBAC, updates, HTTPS, credentials |
-| 29 | Credentials management | Secure storage of secrets |
-| 30 | Docker | Docker on the agent, `jenkins` user in the `docker` group |
-| 31 | Kubernetes | Kubernetes plugin, pod templates |
-| 32 | Pipeline as code | Pipelines defined in code, kept in a Jenkinsfile |
-| 33 | Freestyle vs Pipeline | UI against code |
+| 1 | Pipeline types | Declarative and Scripted |
+| 2 | Declarative vs Scripted | Structured against flexible |
+| 3 | Jenkinsfile | Text file with the pipeline definition |
+| 4 | Pipeline as code | Pipelines defined in code, kept in a Jenkinsfile |
+| 5 | Freestyle vs Pipeline | UI against code |
+| 6 | Multibranch Pipeline | One pipeline for each branch, found automatically |
+| 7 | Blue Ocean | Visual interface for pipelines |
+| 8 | Run on a node | `agent { label 'linux' }` |
+| 9 | Run specific stages | `when` directive |
+| 10 | Stages by environment | `choice` parameter with `when` |
+| 11 | Parameters | `parameters` directive, `params.NAME` |
+| 12 | Parallel stages | `parallel` directive |
+| 13 | Many servers | `parallel` with one stage per server |
+| 14 | Run a stage after a failure | `post { always }` or `try` and `catch` |
+| 15 | Steps that run even on failure | `post { always }` |
+| 16 | Stage dependency | Order of stages, plus `when` |
+| 17 | `stash` and `unstash` | Share files between stages and agents |
+| 18 | `archiveArtifacts` | Keep build output after the run |
+| 19 | `retry` | Run again on failure |
+| 20 | `timeout` | Abort after a time limit |
+| 21 | Failed on timeout | `retry` with `timeout` |
+| 22 | Approval before production | `input` step |
+| 23 | Reuse code | Shared libraries, `@Library` |
+| 24 | Many repositories | `checkout` with `dir` for each |
+| 25 | Job after a job | Build other projects, or the `build` step |
+| 26 | Trigger types | Polling, webhook, schedule, manual, upstream/downstream, remote |
+| 27 | Webhook trigger | `/github-webhook/` and GitHub hook trigger option |
+| 28 | Remote trigger | Authentication token and a `curl` call |
+| 29 | Schedule a job | Build periodically, `H 0 * * *` |
+| 30 | Run at night | `H 2 * * *` |
+| 31 | Poll SCM | Check the repository on a schedule |
+| 32 | Job dependencies | Build other projects |
+| 33 | Duplicate builds | Throttle Concurrent Builds, Lockable Resources |
 | 34 | Throttling | Limit concurrent builds |
-| 35 | Trigger types | Polling, webhook, schedule, manual, upstream/downstream, remote |
-| 36 | `stash` and `unstash` | Share files between stages and agents |
-| 37 | `archiveArtifacts` | Keep build output after the run |
-| 38 | `retry` | Run again on failure |
-| 39 | `timeout` | Abort after a time limit |
-| 40 | Challenges faced | Build failures, slow builds, plugins, security, availability |
-| 41 | Random build failures | Logs, config, changes, plugins, agent resources, other agent |
-| 42 | Slow job | Remove extra steps, parallel, caching, better hardware |
-| 43 | Disk full | Remove old files, discard old builds, find large folders |
-| 44 | Stages by environment | `choice` parameter with `when` |
-| 45 | Steps that run even on failure | `post { always }` |
-| 46 | Job after a job | Build other projects, or the `build` step |
-| 47 | No trigger on commit | Check trigger, repository, branch, polling log, webhook deliveries |
-| 48 | Zero downtime | Blue-green deployment |
-| 49 | Approval before production | `input` step |
-| 50 | Store secrets | Credentials plugin and `credentialsId` |
-| 51 | Many users | Authentication and role-based access |
-| 52 | Master crashed | Read logs, disable plugin, restore backup, free resources |
-| 53 | Run at night | `H 2 * * *` |
-| 54 | Works locally, fails in Jenkins | Environment, dependencies, resources, permissions, configuration |
-| 55 | Reuse code | Shared libraries, `@Library` |
-| 56 | Many repositories | `checkout` with `dir` for each |
-| 57 | Duplicate builds | Throttle Concurrent Builds, Lockable Resources |
-| 58 | Failure notification | Post-build actions, `post { failure }` |
-| 59 | Versioning | Environment variable with the build number |
-| 60 | Wrong version in production | Identify, roll back, communicate |
-| 61 | Faster tests | Parallel, sharding, optimize, impact analysis, faster tools |
-| 62 | Failed on timeout | `retry` with `timeout` |
-| 63 | Dynamic agents | Cloud or container agents, created on demand |
-| 64 | Many servers | `parallel` with one stage per server |
+| 35 | Failure notification | Post-build actions, `post { failure }` |
+| 36 | Versioning | Environment variable with the build number |
+| 37 | Build artifact | A file produced and stored by a build |
+| 39 | Architecture | Master schedules, agents execute |
+| 40 | Workspace | Directory on the agent where the build runs |
+| 41 | Executor | A slot that runs one build at a time |
+| 42 | Dynamic agents | Cloud or container agents, created on demand |
+| 43 | Docker | Docker on the agent, `jenkins` user in the `docker` group |
+| 44 | Kubernetes | Kubernetes plugin, pod templates |
+| 45 | Plugins | Git, Pipeline, Credentials, Blue Ocean, and more |
+| 46 | Dependencies | Java and plugins |
+| 47 | High availability | Load balancer, shared storage, agents, backups |
+| 48 | Backup folder | `/var/lib/jenkins` |
+| 49 | Restore one job | Copy the job folder, then reload |
+| 50 | Config reload | Reload Configuration from Disk |
+| 51 | Secure Jenkins | Authentication, RBAC, updates, HTTPS, credentials |
+| 52 | Credentials management | Secure storage of secrets |
+| 53 | Store secrets | Credentials plugin and `credentialsId` |
+| 54 | Many users | Authentication and role-based access |
+| 55 | Challenges faced | Build failures, slow builds, plugins, security, availability |
+| 56 | Random build failures | Logs, config, changes, plugins, agent resources, other agent |
+| 57 | Slow job | Remove extra steps, parallel, caching, better hardware |
+| 58 | Disk full | Remove old files, discard old builds, find large folders |
+| 59 | No trigger on commit | Check trigger, repository, branch, polling log, webhook deliveries |
+| 60 | Zero downtime | Blue-green deployment |
+| 61 | Master crashed | Read logs, disable plugin, restore backup, free resources |
+| 62 | Works locally, fails in Jenkins | Environment, dependencies, resources, permissions, configuration |
+| 63 | Wrong version in production | Identify, roll back, communicate |
+| 64 | Faster tests | Parallel, sharding, optimize, impact analysis, faster tools |
 | 65 | Plugin breaks Jenkins | Disable, restart, read logs, update or reinstall, ask for help |
