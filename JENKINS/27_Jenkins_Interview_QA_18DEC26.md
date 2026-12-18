@@ -1914,7 +1914,6 @@ sudo systemctl restart jenkins
 
 | Q | Topic | One-line answer |
 |---|---|---|
-| 1 | CI/CD tools | Jenkins and GitHub Actions (your own experience) |
 | 1 | Pipeline types | Declarative and Scripted |
 | 2 | Declarative vs Scripted | Structured against flexible |
 | 3 | Jenkinsfile | Text file with the pipeline definition |
@@ -1952,6 +1951,7 @@ sudo systemctl restart jenkins
 | 35 | Failure notification | Post-build actions, `post { failure }` |
 | 36 | Versioning | Environment variable with the build number |
 | 37 | Build artifact | A file produced and stored by a build |
+| 38 | CI/CD tools | Jenkins and GitHub Actions (your own experience) |
 | 39 | Architecture | Master schedules, agents execute |
 | 40 | Workspace | Directory on the agent where the build runs |
 | 41 | Executor | A slot that runs one build at a time |
