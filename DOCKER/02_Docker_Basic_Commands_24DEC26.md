@@ -30,6 +30,7 @@ Docker version 25.0.x, build abc1234
 
 ```bash
 systemctl start docker
+systemctl enable docker
 systemctl status docker
 ```
 
@@ -39,6 +40,9 @@ systemctl status docker
 docker.service - Docker Application Container Engine
    Active: active (running)
 ```
+
+- `systemctl enable docker` starts Docker automatically after a server reboot.
+- Before installing, you can search the repository with `yum search docker`.
 
 ---
 
@@ -102,6 +106,8 @@ docker pull amazonlinux
 docker pull ubuntu
 docker pull centos
 docker pull tomcat
+docker pull nginx
+docker pull jenkins
 docker images
 ```
 
@@ -119,6 +125,8 @@ latest: Pulling from library/amazonlinux
 Status: Downloaded newer image for amazonlinux:latest
 
 REPOSITORY    TAG       IMAGE ID       CREATED        SIZE
+nginx         latest    4d5e6f7a8b9c   2 weeks ago    190MB
+jenkins       latest    5e6f7a8b9c0d   2 years ago    700MB
 tomcat        latest    1a2b3c4d5e6f   2 weeks ago    470MB
 centos        latest    2b3c4d5e6f7a   3 years ago    230MB
 ubuntu        latest    3c4d5e6f7a8b   3 weeks ago    78MB
@@ -146,6 +154,7 @@ CONTAINER ID   IMAGE         COMMAND   CREATED         STATUS                   
 a1b2c3d4e5f6   amazonlinux   "/bin/bash"   5 seconds ago   Exited (0) 4 seconds ago   quizzical_tu
 ```
 
+- You can also add a name or a tag: `docker run --name cont1 amazonlinux`, `docker run amazonlinux:latest`.
 - The container is created and exits at once.
 - The image has no long-running process, so the container has nothing to keep running.
 - The same happens with `docker run ubuntu`.
@@ -237,6 +246,30 @@ f073d59ecc22   amazonlinux   "/bin/bash"   Up 2 minutes              cont1
 ```
 
 - Container IDs, names, and times depend on your session.
+
+---
+
+### 5.1 Inspect a Container
+
+```bash
+docker inspect cont1
+```
+
+**Sample output (shortened):**
+
+```text
+[
+    {
+        "Id": "f073d59ecc22...",
+        "Name": "/cont1",
+        "State": { "Status": "running" },
+        "NetworkSettings": { "IPAddress": "172.17.0.2" }
+    }
+]
+```
+
+- `docker inspect` shows the full details of a container in JSON: ID, state, network, and settings.
+- IDs and addresses depend on your server.
 
 ---
 
@@ -429,6 +462,18 @@ CONTAINER ID   IMAGE   COMMAND   CREATED   STATUS   PORTS   NAMES
 
 ## 12. Create Your Own Image from a Container
 
+**How to convert a running container into an image:**
+
+```bash
+docker commit <container_id> <new_image_name>:<tag>
+```
+
+**How to tag an image:**
+
+```bash
+docker tag <image_id> <repository_name>:<tag>
+```
+
 **Steps:**
 
 1. Run a container and make changes inside it.
@@ -436,37 +481,31 @@ CONTAINER ID   IMAGE   COMMAND   CREATED   STATUS   PORTS   NAMES
 3. Tag the image.
 4. Run new containers from the new image.
 
+### 12.1 Commit without a name
+
 ```bash
-docker run -it --name cont1 amazonlinux
-docker run -it --name cont2 amazonlinux
-docker commit cont1
+docker run -it --name madhuct amazonlinux
+docker commit madhuct
 docker images
 ```
 
 **Sample output:**
 
 ```text
-sha256:b12039e94c4a...
+sha256:8a91a5ce9dd7...
 
 REPOSITORY    TAG      IMAGE ID       CREATED          SIZE
-<none>        <none>   b12039e94c4a   10 seconds ago   160MB
+<none>        <none>   8a91a5ce9dd7   10 seconds ago   160MB
 amazonlinux   latest   0b1ebe5dd426   4 weeks ago      160MB
 ```
 
 - `docker commit <cid>` saves the current state of a container as a new image.
 - The new image has no name or tag, so it shows `<none>`.
 
-**Run containers from the new image:**
+### 12.2 Tag the image
 
 ```bash
-docker run -it --name cont3 b12039e94c4a
-docker run -it --name cont4 b12039e94c4a
-```
-
-**Give the image a name and a tag:**
-
-```bash
-docker tag b12039e94c4a amazonlinux:git
+docker tag 8a91a5ce9dd7 amazonlinux:git
 docker images
 ```
 
@@ -474,12 +513,50 @@ docker images
 
 ```text
 REPOSITORY    TAG      IMAGE ID       CREATED          SIZE
-amazonlinux   git      b12039e94c4a   2 minutes ago    160MB
+amazonlinux   git      8a91a5ce9dd7   2 minutes ago    160MB
 amazonlinux   latest   0b1ebe5dd426   4 weeks ago      160MB
 ```
 
 - The syntax is `docker tag <iid> <reponame>:<tag>`.
 - The tag `git` is a name you choose, for example for an image where you installed Git.
+
+### 12.3 Commit with a name and a tag
+
+```bash
+docker commit madhuct amazonlinux:git
+```
+
+**Sample output:**
+
+```text
+sha256:8a91a5ce9dd7...
+```
+
+- This does the commit and the tag in one command.
+
+### 12.4 Build on top of your own image
+
+```bash
+docker run -it --name tct amazonlinux:git
+docker commit tct
+docker tag b7b502b50d4d amazonlinux:git_java
+docker images
+```
+
+**Sample output:**
+
+```text
+REPOSITORY    TAG        IMAGE ID       CREATED          SIZE
+amazonlinux   git_java   b7b502b50d4d   10 seconds ago   410MB
+amazonlinux   git        8a91a5ce9dd7   8 minutes ago    160MB
+amazonlinux   latest     0b1ebe5dd426   4 weeks ago      160MB
+```
+
+- Container `tct` starts from the image that has Git.
+- Inside `tct` you install Java, then commit.
+- The new image `git_java` has Git and Java.
+- Sizes depend on what you install.
+- To share these images with others, push them to Docker Hub (see the next notes).
 
 ---
 
@@ -507,7 +584,9 @@ amazonlinux   latest   0b1ebe5dd426   4 weeks ago      160MB
 | `docker rm -f <name>` | Removes a container by force |
 | `docker rmi <iid>` | Removes an image |
 | `docker rmi -f <iid>` | Removes an image by force |
+| `docker inspect <name>` | Shows full details of a container |
 | `docker commit <cid>` | Creates an image from a container |
+| `docker commit <cid> <name>:<tag>` | Creates a named and tagged image from a container |
 | `docker tag <iid> <repo>:<tag>` | Names and tags an image |
 | `docker rm -f $(docker ps -aq)` | Removes all containers |
 | `docker rmi $(docker images -q)` | Removes all images |
@@ -538,4 +617,5 @@ amazonlinux   latest   0b1ebe5dd426   4 weeks ago      160MB
 | Leave a container | `exit` stops it, `Ctrl + P + Q` keeps it running |
 | Remove | `rm` for containers, `rmi` for images, `-f` to force |
 | Remove all | `$(docker ps -aq)` and `$(docker images -q)` |
-| New image | `docker commit`, then `docker tag` |
+| Inspect | `docker inspect <name>` |
+| New image | `docker commit <cid> <name>:<tag>`, or `docker commit` then `docker tag` |
