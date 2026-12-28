@@ -302,7 +302,7 @@ httpd: digest: sha256:def456... size: 740
 ```
 
 - Use your own Docker Hub login. Do not write the password in notes.
-- The steps are in the Docker Hub notes (`03_Docker_Hub_Push_Pull_24DEC26.md`).
+- The steps are in the Docker Hub notes (`03_Docker_Hub_Push_Pull_26DEC26.md`).
 
 ---
 
