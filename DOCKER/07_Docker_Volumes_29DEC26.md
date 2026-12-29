@@ -167,7 +167,10 @@ docker run -v /host/path:/container/path my-image
 ```bash
 docker run -d -v /opt/logs:/opt/logs amazonlinux
 docker run -it --name cont2 -v /opt:/opt/logs <image>
+docker run -it --name ct1 -v /opt/logs:/opt/applogs amazonlinux
 ```
+
+- The host path and the container path can have different names, as in `/opt/logs:/opt/applogs`.
 
 **Try it:**
 
@@ -311,7 +314,174 @@ e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1...
 
 ---
 
-## 11. Easy memory trick
+## 11. Practice: Volumes in Class
+
+### 11.1 Create the volumes
+
+```bash
+docker volume ls
+docker volume create labv
+docker volume create sboxv
+docker volume create jenkinsv
+docker volume ls
+```
+
+**Sample output:**
+
+```text
+DRIVER    VOLUME NAME
+local     7d5deecdca34c63bd8968ec209ffb02288b4cd8c201885fd09ca027aa8597f25
+local     624b65dd046c84b3ab6cbeded5cde80271453d57a17ab44bc1819d0502c45607
+local     jenkinsv
+local     labv
+local     sboxv
+```
+
+- The two long names are anonymous volumes. Docker made them by itself.
+- A command such as `docker volume jenkinsv` (without `create`) is wrong. The command is `docker volume create jenkinsv`.
+
+### 11.2 Remove anonymous volumes
+
+- A container started from the Jenkins image, without `-v`, creates an anonymous volume.
+- The Jenkins image stores its data in `/var/jenkins_home`, which Docker keeps in a volume.
+
+```bash
+docker volume rm 7d5deecdca34c63bd8968ec209ffb02288b4cd8c201885fd09ca027aa8597f25
+docker volume rm 624b65dd046c84b3ab6cbeded5cde80271453d57a17ab44bc1819d0502c45607
+docker volume ls
+```
+
+**Sample output:**
+
+```text
+7d5deecdca34c63bd8968ec209ffb02288b4cd8c201885fd09ca027aa8597f25
+624b65dd046c84b3ab6cbeded5cde80271453d57a17ab44bc1819d0502c45607
+
+DRIVER    VOLUME NAME
+local     jenkinsv
+local     labv
+local     sboxv
+```
+
+- Use `docker volume prune` to remove all volumes that no container uses.
+
+### 11.3 Use a named volume in a container
+
+```bash
+docker run -it -v labv:/opt --name labct amazonlinux
+```
+
+- Put `-v labv:/opt` before `--name`, or after the container name and its value.
+- `docker run -it --name -v labv:/opt labct amazonlinux` is wrong, because `--name` takes `-v` as the name.
+
+### 11.4 A volume in use cannot be removed
+
+```bash
+docker volume rm labv
+docker rm -f labct
+docker volume rm labv
+```
+
+**Sample output:**
+
+```text
+Error response from daemon: remove labv: volume is in use - [a1b2c3d4e5f6...]
+labct
+labv
+```
+
+- The first `rm` fails, because container `labct` uses the volume.
+- After the container is removed, the volume can be removed.
+
+### 11.5 Look at the data on the host
+
+```bash
+cd /var/lib/docker/volumes/
+ll
+cd labv/
+ll
+cd _data/
+ll
+```
+
+**Sample output:**
+
+```text
+drwx-----x. 3 root root ... jenkinsv
+drwx-----x. 3 root root ... labv
+drwx-----x. 3 root root ... sboxv
+
+drwxr-xr-x. 2 root root ... _data
+```
+
+- Each volume has a `_data` folder. Your files are inside it.
+- Inspect a volume for its details:
+
+```bash
+docker volume inspect sboxv
+```
+
+**Sample output (shortened):**
+
+```text
+"Mountpoint": "/var/lib/docker/volumes/sboxv/_data",
+"Name": "sboxv",
+```
+
+### 11.6 Run Jenkins in a container with a volume
+
+```bash
+docker pull jenkins/jenkins:lts
+docker run -it -p 8080:8080 --name jct jenkins/jenkins:lts
+```
+
+- This container has no named volume, so Docker creates an anonymous one.
+- If you remove this container, the Jenkins data is lost.
+- Run Jenkins again with a named volume:
+
+```bash
+docker run -it -p 8080:8080 -v jenkinsv:/var/jenkins_home --name jct1 jenkins/jenkins:lts
+```
+
+**Sample output (shortened):**
+
+```text
+Jenkins initial setup is required. An admin user has been created and a password generated.
+Jenkins is fully up and running
+```
+
+- Open `http://<SERVER_IP>:8080` in a browser. Allow port 8080 in the security group.
+- The data is now in `/var/lib/docker/volumes/jenkinsv/_data`.
+- You can start the container in the background and read the password from its log:
+
+```bash
+docker run -itd -p 8080:8080 --name jct <image-id>
+docker logs jct
+docker logs -f jct
+```
+
+- Stop following the log with `Ctrl + C`.
+
+### 11.7 Check a tmpfs mount
+
+```bash
+docker run -it --name cont4 --tmpfs /app/cache amazonlinux
+df -Th /app/cache
+```
+
+**Sample output:**
+
+```text
+Filesystem     Type   Size  Used Avail Use% Mounted on
+tmpfs          tmpfs  3.8G     0  3.8G   0% /app/cache
+```
+
+- The type column shows `tmpfs`.
+- Leave the container with `Ctrl + P`, then `Ctrl + Q`. Come back with `docker attach cont4`.
+
+---
+
+## 12. Easy memory trick
 
 - **Container = a hotel room. Volume = your own locker at the hotel.** When you check out, the room is cleaned, but the locker stays.
 - **Volume = Docker's locker. Bind mount = your own shelf. tmpfs = a whiteboard that is wiped.**
@@ -319,7 +489,7 @@ e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1...
 
 ---
 
-## 12. Quick Recap Table
+## 13. Quick Recap Table
 
 | Item | Key point |
 |---|---|
@@ -333,3 +503,5 @@ e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1...
 | Commands | `create`, `ls`, `inspect`, `rm`, `prune`, `update` |
 | Jenkins example | `-v jenkinsdata:/var/jenkins_home jenkins/jenkins:lts` |
 | Recommended | Volumes |
+| Anonymous volume | Created by Docker when you do not name a volume. It has a long ID as its name |
+| Volume in use | `docker volume rm` fails until the container is removed |

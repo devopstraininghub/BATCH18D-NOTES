@@ -1,8 +1,8 @@
-# Docker History and Container Logs
+# Docker History, Container Logs, and Stats
 
-**Topic:** Seeing the layers of an image with `docker history`, and reading container logs with `docker logs`
+**Topic:** Seeing the layers of an image with `docker history`, reading container logs with `docker logs`, and watching resource use with `docker stats`
 
-Friends, in the last class we dockerized an application and published its port. Today we learn two commands every DevOps engineer uses: one to see how an image was built, and one to see what a container is printing.
+Friends, in the last class we dockerized an application and published its port. Today we learn three commands every DevOps engineer uses: one to see how an image was built, one to see what a container is printing, and one to see how much CPU and memory it uses.
 
 ---
 
@@ -15,7 +15,9 @@ docker history <imagename>:<tag>
 **Example:**
 
 ```bash
-docker history amazonlinux:git_java
+docker pull devopshubg333/batch18d:git_java
+docker history devopshubg333/batch18d:git_java
+docker history devopshubg333/batch18d:httpd
 ```
 
 **Sample output (shortened):**
@@ -119,19 +121,98 @@ docker logs --since 10m web
 
 - `cid` is the container ID or the container name.
 - You can combine the options, for example `docker logs -f --tail 50 web`.
+
+### 2.5 Common mistakes with `docker logs`
+
+| Wrong command | What goes wrong | Correct command |
+|---|---|---|
+| `docker logs tail -f 10 jct` | `tail` is read as a container name | `docker logs --tail 10 jct` |
+| `docker logs -10f jct` | `-10f` is not an option | `docker logs --tail 10 jct` |
+| `docker logs --tail -f 10 jct` | `--tail` takes `-f` as its number | `docker logs -f --tail 10 jct` |
+| `docker logs -f 10 jct` | `10` is read as a container name | `docker logs -f jct` |
+
+**Sample output of a wrong command:**
+
+```text
+Error response from daemon: No such container: tail
+```
+
+- `-f` takes no value. `--tail` takes a number.
+- Use `docker logs --help` to see all the options.
 - A container that runs only `bash` (such as `amazonlinux` with `-it`) prints no application logs.
+- A container started with `-d` shows its output only through `docker logs`. For example, the Jenkins container prints the first admin password in its log:
+
+```bash
+docker logs jct
+```
+
+**Sample output (shortened):**
+
+```text
+Jenkins initial setup is required. An admin user has been created and a password generated.
+Please use the following password to proceed to installation:
+
+<random-generated-password>
+```
+
+- The password is different on every start. Do not copy it into notes.
 
 ---
 
-## 3. Easy memory trick
+## 3. `docker stats`: Watch Resource Use
 
-- **`history` = the diary of the image. `logs` = the diary of the container.**
+- `docker stats` shows the resource use of containers in real time.
+- It shows CPU, memory, network, and disk I/O.
+
+```bash
+docker stats ct3
+```
+
+**Sample output:**
+
+```text
+CONTAINER ID   NAME   CPU %   MEM USAGE / LIMIT   MEM %   NET I/O       BLOCK I/O   PIDS
+d4e5f6a7b8c9   ct3    0.00%   600KiB / 3.8GiB     0.02%   1.2kB / 0B    0B / 0B     1
+```
+
+| Column | Meaning |
+|---|---|
+| `CPU %` | The share of CPU that the container uses |
+| `MEM USAGE / LIMIT` | The memory used, and the limit |
+| `MEM %` | The share of memory used |
+| `NET I/O` | Data received and sent on the network |
+| `BLOCK I/O` | Data read from and written to the disk |
+| `PIDS` | The number of processes in the container |
+
+| Command | What it does |
+|---|---|
+| `docker stats` | Shows all running containers, live |
+| `docker stats <cname>` | Shows one container, live |
+| `docker stats --no-stream` | Shows one snapshot, then exits |
+
+- The screen refreshes all the time. Press `Ctrl + C` to stop.
+- It works only for running containers. A stopped container shows nothing.
+- Values depend on your server and the container.
+
+**Sample error for a stopped or missing container:**
+
+```text
+Error response from daemon: No such container: ct3
+```
+
+- A wrong command such as `docker stat ct3` shows `docker: 'stat' is not a docker command`. The command is `stats`.
+
+---
+
+## 4. Easy memory trick
+
+- **`history` = the diary of the image. `logs` = the diary of the container. `stats` = the health meter of the container.**
 - **`-f` = follow, like a live feed.**
 - **`--tail` = the end of the file. `--since` = from a time until now.**
 
 ---
 
-## 4. Quick Recap Table
+## 5. Quick Recap Table
 
 | Item | Key point |
 |---|---|
@@ -141,3 +222,5 @@ docker logs --since 10m web
 | `docker logs --tail 100 <cid>` | Last 100 lines |
 | `docker logs --since 10m <cid>` | Last 10 minutes |
 | Stop following | `Ctrl + C` |
+| `docker stats` | Live CPU, memory, network, and disk I/O |
+| `docker stats --no-stream` | One snapshot of the usage |

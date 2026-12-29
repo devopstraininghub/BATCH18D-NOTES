@@ -159,6 +159,36 @@ a1b2c3d4e5f6   amazonlinux   "/bin/bash"   5 seconds ago   Exited (0) 4 seconds 
 - The image has no long-running process, so the container has nothing to keep running.
 - The same happens with `docker run ubuntu`.
 
+**A container lives as long as its main process:**
+
+```bash
+docker run --name ct2 amazonlinux sleep 15
+docker ps -a
+```
+
+**Sample output (after the prompt returns, about 15 seconds later):**
+
+```text
+CONTAINER ID   IMAGE         COMMAND      STATUS                     NAMES
+c3d4e5f6a7b8   amazonlinux   "sleep 15"   Exited (0) 2 seconds ago   ct2
+```
+
+- The command after the image name (`sleep 15`) is the main process of the container.
+- The container runs for 15 seconds, then it exits, because its main process has ended.
+- To watch it running, start it in the background and list it at once:
+
+```bash
+docker run -d --name ct3 amazonlinux sleep 20
+docker ps
+```
+
+**Sample output:**
+
+```text
+CONTAINER ID   IMAGE         COMMAND      STATUS         NAMES
+d4e5f6a7b8c9   amazonlinux   "sleep 20"   Up 3 seconds   ct3
+```
+
 ### 4.2 `docker run -it <image>`
 
 ```bash
@@ -218,6 +248,29 @@ c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9...
 
 - `-d` runs the container in the background (detached).
 - The command prints the container ID, and you stay at your own prompt.
+
+### 4.6 Rules for the Options
+
+```text
+docker run [OPTIONS] IMAGE [COMMAND]
+```
+
+- All options go before the image name.
+- An option such as `--name` takes the next word as its value.
+
+| Wrong command | What goes wrong | Correct command |
+|---|---|---|
+| `docker run -it --name -v labv:/opt labct amazonlinux` | `--name` takes `-v` as the container name | `docker run -it -v labv:/opt --name labct amazonlinux` |
+| `docker run -itd --name -p 8089:80 httpdct <image>` | `--name` takes `-p` as the container name | `docker run -itd -p 8089:80 --name httpdct <image>` |
+
+**Sample output of a wrong command:**
+
+```text
+docker: invalid reference format.
+See 'docker run --help'.
+```
+
+- Always put the value right after the option that needs it.
 
 ---
 
