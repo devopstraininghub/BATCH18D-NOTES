@@ -18,7 +18,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def main():
-    return "Welcome to Batch18d!"
+    return "Welcome to Batch18-D!"
 
 @app.route("/how are you")
 def hello():
@@ -48,16 +48,16 @@ Run the commands on a Linux server, as root.
 yum update -y
 yum install python3 python3-pip pip -y
 pip install flask
-mkdir -p /opt/python_app
-cp /opt/app.py /opt/python_app/app.py
-FLASK_APP=/opt/python_app/app.py flask run --host=0.0.0.0 --port=8080
+mkdir -p /opt/python_flask_app
+cp /opt/app.py /opt/python_flask_app/app.py
+FLASK_APP=/opt/python_flask_app/app.py flask run --host=0.0.0.0 --port=8080
 ```
 
 **Sample output (shortened):**
 
 ```text
 Successfully installed flask-3.x.x ...
- * Serving Flask app '/opt/python_app/app.py'
+ * Serving Flask app '/opt/python_flask_app/app.py'
  * Running on all addresses (0.0.0.0)
  * Running on http://127.0.0.1:8080
  * Running on http://172.31.x.x:8080
@@ -82,7 +82,7 @@ http://<SERVER_IP>:8080/how%20are%20you
 **Sample view:**
 
 ```text
-Welcome to Batch18d!
+Welcome to Batch18-D!
 I am good, how about you?
 ```
 
@@ -129,8 +129,8 @@ FROM amazonlinux
 RUN yum update -y
 RUN yum install python3 python3-pip pip -y
 RUN pip install flask
-COPY app.py /opt/python_app/app.py
-CMD FLASK_APP=/opt/python_app/app.py flask run --host=0.0.0.0 --port=8080
+COPY app.py /opt/python_flask_app/app.py
+CMD FLASK_APP=/opt/python_flask_app/app.py flask run --host=0.0.0.0 --port=8080
 EXPOSE 8080
 ```
 
@@ -140,7 +140,7 @@ EXPOSE 8080
 | `RUN yum update -y` | `yum update -y` |
 | `RUN yum install python3 python3-pip pip -y` | Install Python and pip |
 | `RUN pip install flask` | `pip install flask` |
-| `COPY app.py /opt/python_app/app.py` | Copy the code into the image (Docker creates the folder) |
+| `COPY app.py /opt/python_flask_app/app.py` | Copy the code into the image (Docker creates the folder) |
 | `CMD FLASK_APP=... flask run ...` | The command that starts the application |
 | `EXPOSE 8080` | Documents port 8080 |
 
@@ -164,7 +164,7 @@ docker images
  => [2/5] RUN yum update -y
  => [3/5] RUN yum install python3 python3-pip pip -y
  => [4/5] RUN pip install flask
- => [5/5] COPY app.py /opt/python_app/app.py
+ => [5/5] COPY app.py /opt/python_flask_app/app.py
  => => naming to docker.io/library/pythonapp:v1
 
 REPOSITORY                TAG            IMAGE ID       SIZE
@@ -188,7 +188,7 @@ docker logs pyct
 CONTAINER ID   IMAGE          PORTS                    NAMES
 f6a7b8c9d0e1   pythonapp:v1   0.0.0.0:8080->8080/tcp   pyct
 
- * Serving Flask app '/opt/python_app/app.py'
+ * Serving Flask app '/opt/python_flask_app/app.py'
  * Running on all addresses (0.0.0.0)
 ```
 
@@ -201,7 +201,7 @@ http://<SERVER_IP>:8080/
 **Sample view:**
 
 ```text
-Welcome to Batch18d!
+Welcome to Batch18-D!
 ```
 
 ---
@@ -217,7 +217,7 @@ FROM amazonlinux
 RUN yum update -y
 RUN yum install python3 python3-pip pip -y
 RUN pip install flask
-CMD FLASK_APP=/opt/python_app/app.py flask run --host=0.0.0.0 --port=8080
+CMD FLASK_APP=/opt/python_flask_app/app.py flask run --host=0.0.0.0 --port=8080
 EXPOSE 8080
 ```
 
@@ -243,7 +243,7 @@ Error: Could not locate a Flask application.
 
 ### 5.2 Fix the Dockerfile and build again
 
-- We added the `COPY app.py /opt/python_app/app.py` line.
+- We added the `COPY app.py /opt/python_flask_app/app.py` line.
 
 ```bash
 vim Dockerfile
@@ -328,7 +328,7 @@ IMAGE          CREATED BY                                        SIZE
 <missing>      /bin/sh -c #(nop)  CMD ["/bin/sh" "-c" "FLASK...  0B
 <missing>      /bin/sh -c #(nop) COPY file:... in /opt/pytho...  1kB
 
- * Serving Flask app '/opt/python_app/app.py'
+ * Serving Flask app '/opt/python_flask_app/app.py'
  * Running on all addresses (0.0.0.0)
 ```
 

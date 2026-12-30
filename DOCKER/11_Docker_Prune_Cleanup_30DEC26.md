@@ -6,7 +6,39 @@ Friends, after many builds and test runs, a Docker server fills up with stopped 
 
 ---
 
-## 1. The Commands
+## 1. What Is a Dangling Image?
+
+- A dangling image is an image that has no name and no tag.
+- In `docker images` it shows as `<none>` in both the `REPOSITORY` and `TAG` columns.
+- It appears when you build an image again with the same name and tag. The tag moves to the new image, and the old image loses its name.
+
+**Example:**
+
+```bash
+docker build -t testimg:v1 -f Dockerfile .
+vim Dockerfile
+docker build -t testimg:v1 -f Dockerfile .
+docker images
+docker images -f dangling=true
+```
+
+**Sample output:**
+
+```text
+REPOSITORY   TAG      IMAGE ID       CREATED          SIZE
+testimg      v1       bfffeebac649   10 seconds ago   290MB
+<none>       <none>   5aadcf41f50d   5 minutes ago    290MB
+
+REPOSITORY   TAG      IMAGE ID       CREATED          SIZE
+<none>       <none>   5aadcf41f50d   5 minutes ago    290MB
+```
+
+- The second command lists only the dangling images.
+- Dangling images use disk space and no container needs them. `docker image prune` removes them.
+
+---
+
+## 2. The Commands
 
 | Command | What it removes |
 |---|---|
@@ -17,7 +49,7 @@ Friends, after many builds and test runs, a Docker server fills up with stopped 
 
 ---
 
-## 2. Check the Space First
+## 3. Check the Space First
 
 ```bash
 docker system df
@@ -38,7 +70,7 @@ Build Cache     15      0        600MB     600MB
 
 ---
 
-## 3. `docker container prune`
+## 4. `docker container prune`
 
 ```bash
 docker ps -a
@@ -63,7 +95,7 @@ Total reclaimed space: 11MB
 
 ---
 
-## 4. `docker image prune`
+## 5. `docker image prune`
 
 ```bash
 docker image prune
@@ -89,7 +121,7 @@ docker image prune -a
 
 ---
 
-## 5. `docker volume prune`
+## 6. `docker volume prune`
 
 ```bash
 docker volume ls
@@ -112,7 +144,7 @@ Total reclaimed space: 250MB
 
 ---
 
-## 6. `docker system prune`
+## 7. `docker system prune`
 
 ```bash
 docker system prune
@@ -146,7 +178,7 @@ docker system prune -a --volumes
 
 ---
 
-## 7. Easy memory trick
+## 8. Easy memory trick
 
 - **Prune = trim the dead branches.**
 - **`container` = stopped containers. `image` = dangling images. `volume` = unused volumes. `system` = a bit of everything (not volumes).**
@@ -155,12 +187,13 @@ docker system prune -a --volumes
 
 ---
 
-## 8. Quick Recap Table
+## 9. Quick Recap Table
 
 | Command | Key point |
 |---|---|
 | `docker system df` | Shows Docker disk use |
 | `docker container prune` | Removes stopped containers |
+| Dangling image | An image with no name and no tag (`<none>`) |
 | `docker image prune` | Removes dangling images, `-a` for all unused images |
 | `docker volume prune` | Removes unused volumes, and deletes their data |
 | `docker system prune` | Removes stopped containers, unused networks, dangling images, build cache |
