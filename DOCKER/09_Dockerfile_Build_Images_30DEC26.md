@@ -153,7 +153,7 @@ testimg      v1    2606648e5ff3   30 seconds ago   290MB
 ## 7. Tag the Image for Docker Hub
 
 ```bash
-docker tag 2606648e5ff3 devopshubg333/batch17d:httpd
+docker tag 2606648e5ff3 devopshubg333/batch18d:httpd
 docker images
 ```
 
@@ -161,14 +161,14 @@ docker images
 
 ```text
 REPOSITORY                TAG     IMAGE ID       SIZE
-devopshubg333/batch17d    httpd   2606648e5ff3   290MB
+devopshubg333/batch18d    httpd   2606648e5ff3   290MB
 testimg                   v1      2606648e5ff3   290MB
 ```
 
 - You can also build with the final name directly:
 
 ```bash
-docker build -t devopshubg333/batch17d:<tag> -f Dockerfile .
+docker build -t devopshubg333/batch18d:<tag> -f Dockerfile .
 ```
 
 - To push it, log in and push as shown in the Docker Hub notes (`03_Docker_Hub_Push_Pull_26DEC26.md`).

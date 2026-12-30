@@ -18,7 +18,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def main():
-    return "Welcome to Batch17d!"
+    return "Welcome to Batch18d!"
 
 @app.route("/how are you")
 def hello():
@@ -81,7 +81,7 @@ http://<SERVER_IP>:8080/how%20are%20you
 **Sample view:**
 
 ```text
-Welcome to Batch17d!
+Welcome to Batch18d!
 I am good, how about you?
 ```
 
@@ -124,7 +124,7 @@ EXPOSE 8080
 
 ```bash
 docker build -t pythonimg:v1 -f Dockerfile .
-docker tag 94b3631fb8d0 devopshubg333/batch17d:pythonimg_v1
+docker tag 94b3631fb8d0 devopshubg333/batch18d:pythonimg_v1
 docker images
 ```
 
@@ -139,7 +139,7 @@ docker images
  => => naming to docker.io/library/pythonimg:v1
 
 REPOSITORY                TAG            IMAGE ID       SIZE
-devopshubg333/batch17d    pythonimg_v1   94b3631fb8d0   450MB
+devopshubg333/batch18d    pythonimg_v1   94b3631fb8d0   450MB
 pythonimg                 v1             94b3631fb8d0   450MB
 ```
 
@@ -172,7 +172,7 @@ http://<SERVER_IP>:8080/
 **Sample view:**
 
 ```text
-Welcome to Batch17d!
+Welcome to Batch18d!
 ```
 
 ---
@@ -195,6 +195,6 @@ Welcome to Batch17d!
 | Host and port | `--host=0.0.0.0 --port=8080` |
 | Dockerfile | `FROM`, `RUN`, `COPY`, `CMD`, `EXPOSE` |
 | Build | `docker build -t pythonimg:v1 -f Dockerfile .` |
-| Tag | `docker tag 94b3631fb8d0 devopshubg333/batch17d:pythonimg_v1` |
+| Tag | `docker tag 94b3631fb8d0 devopshubg333/batch18d:pythonimg_v1` |
 | Run | `docker run -itd -p 8080:8080 --name pyct pythonimg:v1` |
 | URL | `http://<SERVER_IP>:8080/` |
