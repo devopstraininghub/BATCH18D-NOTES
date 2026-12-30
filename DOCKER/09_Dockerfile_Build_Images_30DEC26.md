@@ -145,7 +145,7 @@ docker images
 
 ```text
 REPOSITORY   TAG   IMAGE ID       CREATED          SIZE
-testimg      v1    2606648e5ff3   30 seconds ago   290MB
+testimg      v1    bfffeebac649   30 seconds ago   290MB
 ```
 
 ---
@@ -153,16 +153,16 @@ testimg      v1    2606648e5ff3   30 seconds ago   290MB
 ## 7. Tag the Image for Docker Hub
 
 ```bash
-docker tag 2606648e5ff3 devopshubg333/batch18d:httpd
+docker tag bfffeebac649 devopshubg333/batch18d:httpd_dockerfile
 docker images
 ```
 
 **Sample output:**
 
 ```text
-REPOSITORY                TAG     IMAGE ID       SIZE
-devopshubg333/batch18d    httpd   2606648e5ff3   290MB
-testimg                   v1      2606648e5ff3   290MB
+REPOSITORY                TAG                IMAGE ID       SIZE
+devopshubg333/batch18d    httpd_dockerfile   bfffeebac649   290MB
+testimg                   v1                 bfffeebac649   290MB
 ```
 
 - You can also build with the final name directly:
@@ -178,7 +178,7 @@ docker build -t devopshubg333/batch18d:<tag> -f Dockerfile .
 ## 8. Run the Container
 
 ```bash
-docker run -it -p 8090:80 --name cont1 2606648e5ff3
+docker run -it -p 8090:80 --name cont1 bfffeebac649
 ```
 
 - `-p 8090:80` maps host port 8090 to container port 80.
@@ -186,7 +186,7 @@ docker run -it -p 8090:80 --name cont1 2606648e5ff3
 - To run it in the background, use `-itd`:
 
 ```bash
-docker run -itd -p 8090:80 --name cont1 2606648e5ff3
+docker run -itd -p 8090:80 --name cont1 bfffeebac649
 docker ps
 ```
 
@@ -194,7 +194,7 @@ docker ps
 
 ```text
 CONTAINER ID   IMAGE          PORTS                  NAMES
-e5f6a7b8c9d0   2606648e5ff3   0.0.0.0:8090->80/tcp   cont1
+e5f6a7b8c9d0   bfffeebac649   0.0.0.0:8090->80/tcp   cont1
 ```
 
 **Open it in a browser:**
@@ -214,7 +214,99 @@ Hello from Dockerfile
 
 ---
 
-## 9. Easy memory trick
+## 9. What We Did in Class
+
+We worked in a folder named `httpd_dockerfile`.
+
+```bash
+mkdir httpd_dockerfile
+cd httpd_dockerfile/
+vim Dockerfile
+vim index.html
+ll
+```
+
+### 9.1 First try: `CMD ["/usr/sbin/httpd"]`
+
+- We first used a plain `httpd` command, to test what happens.
+
+```dockerfile
+CMD ["/usr/sbin/httpd"]
+```
+
+```bash
+docker build -t testimg:v1 -f Dockerfile .
+docker images
+docker history 5aadcf41f50d
+docker run -itd --name httpd1 -p 8081:80 testimg:v1
+docker ps -a
+```
+
+**Sample output:**
+
+```text
+REPOSITORY   TAG   IMAGE ID       CREATED          SIZE
+testimg      v1    5aadcf41f50d   20 seconds ago   290MB
+
+CONTAINER ID   IMAGE         COMMAND                STATUS                     NAMES
+a7b8c9d0e1f2   testimg:v1    "/usr/sbin/httpd"      Exited (0) 3 seconds ago   httpd1
+```
+
+- Container `httpd1` exits at once.
+- `httpd` starts in the background and the command ends. The main process ends, so the container stops.
+- `docker history <image-id>` shows the layers and the `CMD` of the image.
+
+### 9.2 Second try: `-D FOREGROUND`
+
+- We changed the `CMD` line, and built again with the same name and tag.
+
+```dockerfile
+CMD ["/usr/sbin/httpd", "-D", "FOREGROUND"]
+```
+
+```bash
+docker build -t testimg:v1 -f Dockerfile .
+docker images
+docker history bfffeebac649
+docker run -itd --name httpd2 -p 8082:80 testimg:v1
+docker ps
+```
+
+**Sample output:**
+
+```text
+REPOSITORY   TAG      IMAGE ID       CREATED          SIZE
+testimg      v1       bfffeebac649   10 seconds ago   290MB
+<none>       <none>   5aadcf41f50d   5 minutes ago    290MB
+
+CONTAINER ID   IMAGE        COMMAND                                         STATUS         PORTS                  NAMES
+b8c9d0e1f2a3   testimg:v1   "/usr/sbin/httpd -D FOREGROUND"                 Up 5 seconds   0.0.0.0:8082->80/tcp   httpd2
+```
+
+- The tag `testimg:v1` moved to the new image. The old image now shows `<none>`.
+- Container `httpd2` stays up, because `httpd` runs in the foreground.
+- Open `http://<SERVER_IP>:8082` in a browser to see the page.
+- You can remove the old `<none>` image with `docker image prune`.
+
+### 9.3 Push the image
+
+```bash
+docker tag bfffeebac649 devopshubg333/batch18d:httpd_dockerfile
+docker push devopshubg333/batch18d:httpd_dockerfile
+```
+
+**Sample output (shortened):**
+
+```text
+The push refers to repository [docker.io/devopshubg333/batch18d]
+httpd_dockerfile: digest: sha256:abc123... size: 740
+```
+
+- You must be logged in with `docker login` before you push.
+
+---
+
+## 10. Easy memory trick
 
 - **`commit` = a photo of the kitchen after you cooked. Dockerfile = the recipe.**
 - **`FROM`, `RUN`, `COPY`, `CMD`, `EXPOSE`: base, build, copy, start, port.**
@@ -223,7 +315,7 @@ Hello from Dockerfile
 
 ---
 
-## 10. Quick Recap Table
+## 11. Quick Recap Table
 
 | Item | Key point |
 |---|---|
@@ -237,4 +329,7 @@ Hello from Dockerfile
 | `EXPOSE` | Documents the port |
 | Build | `docker build -t <name>:<tag> -f Dockerfile .` |
 | Tag for Docker Hub | `docker tag <iid> <user>/<repo>:<tag>` |
+| Plain `CMD ["/usr/sbin/httpd"]` | The container exits at once |
+| `-D FOREGROUND` | Keeps the container running |
+| Build again with the same tag | The tag moves, and the old image shows `<none>` |
 | Run | `docker run -itd -p 8090:80 --name cont1 <iid>` |
